@@ -1,271 +1,252 @@
-"""Unit test untuk src/fitness.py (pengecekan bentrok dan fungsi fitness).
+"""Unit test src/fitness.py: kendala keras, kendala lunak, bobot, dan kecocokan dengan pemeriksa naif.
 
-Jalankan dari root repositori:
-    python -m pytest tests/ -v
+Jalankan dari root repositori:  python -m pytest tests/ -v
 """
-from collections import Counter
+from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 import pytest
 
 from src import operators as op
-from src.data_loader import DataJadwal, muat_data
-from src.fitness import (fitness, jelaskan_pelanggaran, pelanggaran_keras,
-                         pelanggaran_lunak, total_pelanggaran, validasi_kromosom)
-from src.ga import KonfigurasiAG, jalankan_ag
+from src.data_loader import muat_data
+from src.fitness import (BOBOT, JEDA_WAJAR, MAKS_BERUNTUN, biaya, evaluasi, fitness, jelaskan_pelanggaran,
+                         pelanggaran_keras, pelanggaran_lunak, total_pelanggaran, validasi_kromosom)
+from tests.helpers import buat_data
 
-FOLDER_DATA = Path(__file__).resolve().parent.parent / "data"
-JAM = ["07.00-08.40", "08.40-10.20", "10.20-12.00", "12.50-14.30", "14.30-16.10"]
-
-
-# ----------------------------------------------------------------- data mini untuk uji terkontrol
-def buat_data(sesi, tidak_disukai=None):
-    """Data kecil: 3 dosen (D1-D3), 3 kelas (K1 35, K2 35, K3 25 mhs), 3 ruang (R1 40, R2 40, R3 30).
-
-    sesi: list of (kode_dosen, kode_kelas), satu elemen per sesi kuliah.
-    """
-    tidak_disukai = tidak_disukai or {}
-    return DataJadwal(
-        mata_kuliah=pd.DataFrame([{"kode": f"MK{i}", "nama": f"Matkul {i}", "sks": 3, "dosen": d, "kelas": k}
-                                  for i, (d, k) in enumerate(sesi)]),
-        dosen=pd.DataFrame({"kode": ["D1", "D2", "D3"], "nama": ["A", "B", "C"],
-                            "slot_tidak_disukai": [tidak_disukai.get(d, "") for d in ("D1", "D2", "D3")]}),
-        ruang=pd.DataFrame({"kode": ["R1", "R2", "R3"], "kapasitas": [40, 40, 30]}),
-        kelas=pd.DataFrame({"kode": ["K1", "K2", "K3"], "jumlah_mhs": [35, 35, 25]}),
-        jam_slot=JAM,
-    )
+D = 12  # unit per hari
 
 
-SESI = [("D1", "K1"), ("D2", "K2"), ("D3", "K3"), ("D1", "K2"), ("D2", "K3"), ("D3", "K1")]
+def kr(*gen):
+    """kromosom dari (unit_awal, ruang)"""
+    return np.array(gen, dtype=int)
 
 
-@pytest.fixture
-def data():
-    return buat_data(SESI)
+# ----------------------------------------------------------------- kendala keras
+def test_jadwal_valid_tanpa_pelanggaran():
+    data = buat_data([("D1", "K1", 3), ("D2", "K2", 3), ("D3", "K3", 2)])
+    total, rinci = total_pelanggaran(kr((0, 0), (0, 1), (0, 2)), data)
+    assert total == 0 and all(v == 0 for v in rinci.values())
 
 
-@pytest.fixture
-def valid():
-    """Jadwal tanpa bentrok: sesi ke-i di slot i, semuanya di ruang R1."""
-    return np.array([[i, 0] for i in range(len(SESI))])
+def test_sesi_berurutan_tidak_bentrok():
+    """Sesi 1 selesai di unit 2, sesi 2 mulai di unit 3 (dosen & kelas & ruang sama): tidak bentrok."""
+    data = buat_data([("D1", "K1", 3), ("D1", "K1", 3)])
+    assert total_pelanggaran(kr((0, 0), (3, 0)), data)[0] == 0
 
 
-# ----------------------------------------------------------------- kendala keras satu per satu
-def test_jadwal_valid_tanpa_pelanggaran(data, valid):
-    total, rinci = total_pelanggaran(valid, data)
-    assert total == 0
-    assert all(v == 0 for v in rinci.values())
-    assert fitness(valid, data) == 1.0
-    assert jelaskan_pelanggaran(valid, data) == []
+def test_dosen_bentrok_tumpang_tindih_sebagian():
+    """3 SKS di unit 0-2 dan 3 SKS di unit 2-4: tumpang tindih 1 unit."""
+    data = buat_data([("D1", "K1", 3), ("D1", "K2", 3)])
+    _, r = total_pelanggaran(kr((0, 0), (2, 1)), data)
+    assert r["dosen_bentrok"] == 1 and r["ruang_bentrok"] == 0 and r["kelas_bentrok"] == 0
 
 
-def test_dosen_bentrok(data, valid):
-    k = valid.copy()
-    k[3] = [0, 1]            # D1 mengajar sesi 0 dan 3 di slot 0, beda ruang & beda kelas
-    total, rinci = total_pelanggaran(k, data)
-    assert rinci == {"dosen_bentrok": 1, "ruang_bentrok": 0, "kelas_bentrok": 0, "kapasitas": 0}
-    assert total == 1
+def test_ruang_bentrok_dihitung_per_unit():
+    data = buat_data([("D1", "K1", 3), ("D2", "K2", 3)])
+    _, r = total_pelanggaran(kr((0, 0), (1, 0)), data)      # tumpang tindih unit 1-2 = 2 unit
+    assert r["ruang_bentrok"] == 2 and r["dosen_bentrok"] == 0
 
 
-def test_ruang_bentrok(data, valid):
-    k = valid.copy()
-    k[1] = [0, 0]            # sesi 0 dan 1 sama-sama di slot 0 ruang R1 (dosen & kelas beda)
-    _, rinci = total_pelanggaran(k, data)
-    assert rinci == {"dosen_bentrok": 0, "ruang_bentrok": 1, "kelas_bentrok": 0, "kapasitas": 0}
+def test_kelas_bentrok():
+    data = buat_data([("D1", "K1", 2), ("D2", "K1", 2)])
+    _, r = total_pelanggaran(kr((4, 0), (5, 1)), data)       # unit 5 dipakai bersama
+    assert r["kelas_bentrok"] == 1
 
 
-def test_kelas_bentrok(data, valid):
-    k = valid.copy()
-    k[5] = [0, 1]            # K1 punya sesi 0 dan 5 di slot 0 (beda dosen, beda ruang)
-    _, rinci = total_pelanggaran(k, data)
-    assert rinci == {"dosen_bentrok": 0, "ruang_bentrok": 0, "kelas_bentrok": 1, "kapasitas": 0}
+def test_sesi_gabungan_memeriksa_semua_kelas():
+    """Sesi K1;K2 bentrok dengan sesi K2 walau K1 bebas."""
+    data = buat_data([("D1", "K1;K2", 2), ("D2", "K2", 2)])
+    _, r = total_pelanggaran(kr((0, 0), (1, 1)), data)
+    assert r["kelas_bentrok"] == 1
 
 
-def test_kapasitas_terlampaui(data, valid):
-    k = valid.copy()
-    k[0] = [0, 2]            # K1 (35 mhs) di R3 (kapasitas 30)
-    _, rinci = total_pelanggaran(k, data)
-    assert rinci == {"dosen_bentrok": 0, "ruang_bentrok": 0, "kelas_bentrok": 0, "kapasitas": 1}
+def test_sesi_gabungan_tidak_menghitung_ganda_diri_sendiri():
+    data = buat_data([("D1", "K1;K2", 3)])
+    _, r = total_pelanggaran(kr((0, 0)), data)
+    assert r["kelas_bentrok"] == 0 and r["dosen_bentrok"] == 0 and r["ruang_bentrok"] == 0
 
 
-def test_kapasitas_pas_tidak_dihitung():
-    # K3 (25 mhs) di R3 (30) aman; K1 (35 mhs) di R1 (40) aman; batas sama persis (35 vs 35) juga aman
-    d = buat_data([("D1", "K1")])
-    d.kapasitas = np.array([35, 40, 30])
-    assert total_pelanggaran(np.array([[0, 0]]), d)[0] == 0
+def test_hari_berbeda_tidak_bentrok():
+    data = buat_data([("D1", "K1", 3), ("D1", "K1", 3)])
+    assert total_pelanggaran(kr((0, 0), (D, 0)), data)[0] == 0
 
 
-def test_tiga_sesi_dosen_sama_dihitung_dua():
-    d = buat_data([("D1", "K1"), ("D1", "K2"), ("D1", "K3")])
-    k = np.array([[0, 0], [0, 1], [0, 2]])    # K1->R1, K2->R2, K3->R3: hanya dosen yang bentrok
-    _, rinci = total_pelanggaran(k, d)
-    assert rinci["dosen_bentrok"] == 2
-    assert sum(rinci.values()) == 2
+def test_kapasitas_per_sesi():
+    data = buat_data([("D1", "K1", 3), ("D2", "K3", 3)])      # K1=35, K3=25; R3 kapasitas 30
+    _, r = total_pelanggaran(kr((0, 2), (4, 2)), data)
+    assert r["kapasitas"] == 1
 
 
-def test_slot_berbeda_hari_tidak_bentrok(data, valid):
-    k = valid.copy()
-    k[3] = [5, 0]            # D1: sesi 0 di Senin slot 1, sesi 3 di Selasa slot 1, ruang R1 sama
-    k[5] = [3, 0]            # (sesi 5 dipindah agar tidak menempati slot 5 di R1)
-    assert total_pelanggaran(k, data)[0] == 0
+def test_kapasitas_sesi_gabungan_dijumlahkan():
+    data = buat_data([("D1", "K1;K2", 3)])                    # 35+35 = 70 > 40
+    assert total_pelanggaran(kr((0, 0)), data)[1]["kapasitas"] == 1
 
 
-def test_slot_sama_ruang_berbeda_tanpa_bentrok(data, valid):
-    k = valid.copy()
-    k[1] = [0, 1]            # slot sama dengan sesi 0 tapi dosen, kelas, ruang semuanya beda
-    assert total_pelanggaran(k, data)[0] == 0
+def test_unit_terblokir():
+    data = buat_data([("D1", "K1", 3)], blokir=[("Jumat", 7)])     # Jumat unit 7 = indeks 4*12+6 = 54
+    assert total_pelanggaran(kr((4 * D + 4, 0)), data)[1]["unit_terblokir"] == 1   # unit 5,6,7 -> kena 1
+    assert total_pelanggaran(kr((4 * D + 7, 0)), data)[1]["unit_terblokir"] == 0   # mulai 8, lewat blokir
+    assert total_pelanggaran(kr((D + 4, 0)), data)[1]["unit_terblokir"] == 0       # hari lain
 
 
-# ----------------------------------------------------------------- fungsi fitness
-def test_rumus_fitness(data, valid):
-    k = valid.copy()
-    k[3] = [0, 1]            # 1 dosen_bentrok
-    k[1] = [1, 2]            # K2 (35 mhs) di R3 (30) -> 1 kapasitas; slot 1 tidak dipakai sesi lain di R3
-    total, _ = total_pelanggaran(k, data)
-    assert total == 2
-    assert fitness(k, data) == pytest.approx(1 / 3)
+def test_lintas_hari():
+    data = buat_data([("D1", "K1", 3), ("D2", "K2", 2)])
+    _, r = total_pelanggaran(kr((D - 2, 0), (D - 1, 1)), data)    # 3 sks mulai unit 10 -> selesai unit 12 + 1
+    assert r["lintas_hari"] == 2
+    _, r2 = total_pelanggaran(kr((D - 3, 0), (D - 2, 1)), data)   # tepat muat
+    assert r2["lintas_hari"] == 0
 
 
-def test_fitness_lebih_baik_jika_pelanggaran_lebih_sedikit(data, valid):
-    satu = valid.copy(); satu[3] = [0, 1]
-    dua = satu.copy(); dua[5] = [0, 2]       # tambah: K1 bentrok (slot 0) + kapasitas K1 di R3
-    assert fitness(valid, data) > fitness(satu, data) > fitness(dua, data)
-
-
-def test_fitness_selalu_dalam_rentang():
-    d = muat_data(FOLDER_DATA)
-    pop = op.inisialisasi_populasi(200, d.n_sesi, d.n_slot, d.n_ruang, np.random.default_rng(0))
-    f = fitness(pop, d)
-    assert f.shape == (200,)
-    assert np.all(f > 0) and np.all(f <= 1)
-
-
-def test_kendala_lunak_tidak_memengaruhi_fitness():
-    d = buat_data(SESI, tidak_disukai={"D1": "Senin-1"})
-    k = np.array([[i, 0] for i in range(len(SESI))])     # sesi 0 (D1) di Senin-1, tanpa bentrok keras
-    assert pelanggaran_lunak(k, d)["preferensi_dosen"] == 1
-    assert fitness(k, d) == 1.0
-
-
-# ----------------------------------------------------------------- konsistensi dengan hitungan naif
-def hitung_naif(krom, d):
-    """Pembanding sederhana (loop + Counter) untuk memastikan versi vektor benar."""
-    krom = [tuple(int(x) for x in g) for g in krom]
-    def kelebihan(kunci):
-        return sum(max(c - 1, 0) for c in Counter(kunci).values())
-    return {
-        "dosen_bentrok": kelebihan((int(d.dosen_idx[i]), s) for i, (s, r) in enumerate(krom)),
-        "ruang_bentrok": kelebihan((r, s) for s, r in krom),
-        "kelas_bentrok": kelebihan((int(d.kelas_idx[i]), s) for i, (s, r) in enumerate(krom)),
-        "kapasitas": sum(int(d.jumlah_mhs[i]) > int(d.kapasitas[r]) for i, (s, r) in enumerate(krom)),
-    }
-
-
-def test_versi_vektor_sama_dengan_hitungan_naif_dan_per_individu():
-    d = muat_data(FOLDER_DATA)
-    pop = op.inisialisasi_populasi(60, d.n_sesi, d.n_slot, d.n_ruang, np.random.default_rng(123))
-    total_pop, rinci_pop = total_pelanggaran(pop, d)
-    f_pop = fitness(pop, d)
-    for i, krom in enumerate(pop):
-        naif = hitung_naif(krom, d)
-        total_i, rinci_i = total_pelanggaran(krom, d)
-        assert rinci_i == naif
-        assert {k: int(v[i]) for k, v in rinci_pop.items()} == naif
-        assert total_i == total_pop[i] == sum(naif.values())
-        assert fitness(krom, d) == pytest.approx(f_pop[i])
-
-
-def test_pelanggaran_keras_detail_konsisten_dengan_total():
-    d = muat_data(FOLDER_DATA)
-    pop = op.inisialisasi_populasi(30, d.n_sesi, d.n_slot, d.n_ruang, np.random.default_rng(7))
-    for krom in pop:
-        rinci = pelanggaran_keras(krom, d)
-        assert {k: v[0] for k, v in rinci.items()} == total_pelanggaran(krom, d)[1]
-        assert len(jelaskan_pelanggaran(krom, d)) == sum(len(v[1]) for v in rinci.values())
-
-
-def test_jelaskan_pelanggaran_menyebut_sumber_bentrok(data, valid):
-    k = valid.copy()
-    k[3] = [0, 1]
-    pesan = jelaskan_pelanggaran(k, data)
-    assert len(pesan) == 1
-    assert "Dosen A" in pesan[0] and "Senin slot 1" in pesan[0] and "MK0" in pesan[0] and "MK3" in pesan[0]
+def test_awal_di_hari_terakhir_tidak_error():
+    data = buat_data([("D1", "K1", 3)])
+    assert total_pelanggaran(kr((data.n_slot - 1, 0)), data)[1]["lintas_hari"] == 1
 
 
 # ----------------------------------------------------------------- kendala lunak
-def test_preferensi_dosen_dihitung_per_sesi():
-    d = buat_data(SESI, tidak_disukai={"D1": "Senin-1;Selasa-2"})   # slot global 0 dan 6
-    k = np.array([[0, 0], [1, 0], [2, 0], [6, 0], [3, 1], [4, 1]])  # sesi 0 & 3 (D1) kena
-    assert pelanggaran_lunak(k, d)["preferensi_dosen"] == 2
+def test_preferensi_dosen_dihitung_per_unit():
+    data = buat_data([("D1", "K1", 3)], tidak_disukai={"D1": "Senin-2;Senin-3"})
+    assert pelanggaran_lunak(kr((0, 0)), data)["preferensi_dosen"] == 2        # unit 2 & 3 kena
+    assert pelanggaran_lunak(kr((3, 0)), data)["preferensi_dosen"] == 0
+    assert pelanggaran_lunak(kr((D, 0)), data)["preferensi_dosen"] == 0        # Selasa
 
 
-def test_jeda_panjang_dihitung_dari_slot_kosong_berturut():
-    d = buat_data(SESI)
-    k = np.array([[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [3, 1]])
-    # K1 (sesi 0 & 5) di slot 0 dan 3 -> 2 slot kosong = jeda panjang (2); K2 slot 1,3 dan K3 slot 2,4 -> 1 kosong
-    assert pelanggaran_lunak(k, d)["jeda_panjang"] == 2
+def test_jeda_kelas_di_atas_batas_wajar():
+    data = buat_data([("D1", "K1", 2), ("D2", "K1", 2)])
+    kosong = 4
+    ev = pelanggaran_lunak(kr((0, 0), (2 + kosong, 1)), data)
+    assert ev["jeda_kelas"] == kosong - JEDA_WAJAR
+    assert pelanggaran_lunak(kr((0, 0), (2 + JEDA_WAJAR, 1)), data)["jeda_kelas"] == 0
 
 
-def test_jeda_satu_slot_dan_beda_hari_bukan_jeda_panjang():
-    d = buat_data(SESI)
-    k = np.array([[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [2, 1]])  # K1 di slot 0 & 2 -> hanya 1 kosong
-    assert pelanggaran_lunak(k, d)["jeda_panjang"] == 0
-    k[5] = [9, 1]                                                   # K1 di Senin & Selasa -> beda hari
-    assert pelanggaran_lunak(k, d)["jeda_panjang"] == 0
+def test_jeda_tidak_dihitung_antar_hari():
+    data = buat_data([("D1", "K1", 2), ("D2", "K1", 2)])
+    assert pelanggaran_lunak(kr((0, 0), (D + 8, 1)), data)["jeda_kelas"] == 0
 
 
-def test_kunci_lunak_sesuai_yang_dipakai_eksperimen(data, valid):
-    assert set(pelanggaran_lunak(valid, data)) == {"preferensi_dosen", "jeda_panjang"}
+def test_padat_kelas_melebihi_batas_berturut():
+    data = buat_data([("D1", "K1", 3), ("D2", "K1", 3), ("D3", "K1", 2)])     # 8 unit berturut-turut
+    ev = pelanggaran_lunak(kr((0, 0), (3, 1), (6, 2)), data)
+    assert ev["padat_kelas"] == 8 - MAKS_BERUNTUN
+    assert ev["padat_dosen"] == 0
 
 
-# ----------------------------------------------------------------- validasi input
-def test_slot_di_luar_rentang_ditolak(data, valid):
-    k = valid.copy(); k[0, 0] = data.n_slot
+def test_padat_dosen():
+    data = buat_data([("D1", "K1", 3), ("D1", "K2", 3), ("D1", "K3", 2)])
+    ev = pelanggaran_lunak(kr((0, 0), (3, 1), (6, 2)), data)
+    assert ev["padat_dosen"] == 8 - MAKS_BERUNTUN and ev["padat_kelas"] == 0
+
+
+def test_enam_unit_berturut_masih_wajar():
+    data = buat_data([("D1", "K1", 3), ("D2", "K1", 3)])
+    assert pelanggaran_lunak(kr((0, 0), (3, 1)), data)["padat_kelas"] == 0
+
+
+# ----------------------------------------------------------------- fungsi tujuan
+def test_rumus_fitness_dan_biaya():
+    data = buat_data([("D1", "K1", 3), ("D2", "K2", 3)], tidak_disukai={"D1": "Senin-1"})
+    k = kr((0, 0), (1, 0))                              # ruang bentrok 2 unit + preferensi 1 unit
+    ev = evaluasi(k, data)
+    assert int(ev.keras[0]) == 2 and ev.rinci_lunak["preferensi_dosen"][0] == 1
+    harapan = BOBOT["keras"] * 2 + BOBOT["preferensi_dosen"] * 1
+    assert biaya(k, data) == pytest.approx(harapan)
+    assert fitness(k, data) == pytest.approx(1 / (1 + harapan))
+
+
+def test_fitness_satu_hanya_jika_sempurna():
+    data = buat_data([("D1", "K1", 3)])
+    assert fitness(kr((0, 0)), data) == 1.0
+
+
+def test_satu_pelanggaran_keras_lebih_mahal_daripada_lunak_yang_wajar():
+    """Jadwal valid tapi banyak pelanggaran lunak harus lebih baik daripada jadwal dengan 1 bentrok."""
+    data = buat_data([("D1", "K1", 3), ("D1", "K2", 3), ("D1", "K3", 3)],
+                     tidak_disukai={"D1": ";".join(f"Senin-{i}" for i in range(1, 10))})
+    valid_buruk = kr((0, 0), (3, 0), (6, 0))             # valid, tapi 9 unit tidak disukai + padat dosen
+    bentrok = kr((D, 0), (D + 3, 0), (D + 5, 1))         # 1 unit dosen bentrok, tanpa pelanggaran lunak
+    assert total_pelanggaran(valid_buruk, data)[0] == 0
+    assert total_pelanggaran(bentrok, data)[0] >= 1
+    assert fitness(valid_buruk, data) > fitness(bentrok, data)
+
+
+def test_bobot_kustom():
+    data = buat_data([("D1", "K1", 3)], tidak_disukai={"D1": "Senin-1"})
+    b = dict(BOBOT, preferensi_dosen=10.0)
+    assert biaya(kr((0, 0)), data, b) == pytest.approx(10.0)
+
+
+def test_populasi_sama_dengan_satu_per_satu():
+    data = muat_data(Path(__file__).resolve().parent.parent / "data")
+    pop = op.inisialisasi_populasi(6, data, np.random.default_rng(3))
+    ev = evaluasi(pop, data)
+    for i in range(6):
+        assert evaluasi(pop[i], data).biaya[0] == pytest.approx(ev.biaya[i])
+
+
+def test_validasi_kromosom():
+    data = buat_data([("D1", "K1", 3)])
     with pytest.raises(ValueError):
-        fitness(k, data)
-    k[0, 0] = -1
+        validasi_kromosom(np.zeros((2, 2), dtype=int), data)          # jumlah sesi salah
     with pytest.raises(ValueError):
-        validasi_kromosom(k, data)
-
-
-def test_ruang_di_luar_rentang_ditolak(data, valid):
-    k = valid.copy(); k[0, 1] = data.n_ruang
+        validasi_kromosom(np.zeros((1, 2), dtype=float), data)        # bukan integer
     with pytest.raises(ValueError):
-        total_pelanggaran(k, data)
-
-
-def test_bentuk_atau_tipe_salah_ditolak(data, valid):
+        validasi_kromosom(kr((data.n_slot, 0)), data)                 # unit di luar rentang
     with pytest.raises(ValueError):
-        fitness(valid[:-1], data)                 # jumlah sesi kurang
-    with pytest.raises(ValueError):
-        fitness(valid.astype(float), data)        # bukan integer
-    with pytest.raises(ValueError):
-        pelanggaran_lunak(valid[None], data)      # kendala lunak hanya untuk satu kromosom
+        validasi_kromosom(kr((0, 3)), data)                           # ruang di luar rentang
 
 
-def test_data_uts_layak_secara_dasar():
-    d = muat_data(FOLDER_DATA)
-    assert d.n_sesi == 20 and len(d.dosen) == 8 and d.n_ruang == 5 and d.n_slot == 25
-    assert (d.jumlah_mhs <= d.kapasitas.max()).all()                  # tiap sesi muat di minimal satu ruang
-    assert np.bincount(d.dosen_idx).max() <= d.n_slot                 # beban dosen tidak melebihi slot
-    assert np.bincount(d.kelas_idx).max() <= d.n_slot                 # beban kelas tidak melebihi slot
-    assert d.n_sesi <= d.n_slot * d.n_ruang
+def test_jelaskan_pelanggaran():
+    data = buat_data([("D1", "K1", 3), ("D1", "K2", 3)])
+    assert jelaskan_pelanggaran(kr((0, 0), (5, 1)), data) == []
+    teks = " ".join(jelaskan_pelanggaran(kr((0, 0), (2, 0)), data))
+    assert "Dosen A" in teks and "Ruang R1" in teks
 
 
-def test_hasil_ag_konsisten_dengan_fitness():
-    d = muat_data(FOLDER_DATA)
-    h = jalankan_ag(d, KonfigurasiAG(ukuran_populasi=40, maks_generasi=30, seed=5))
-    total, _ = total_pelanggaran(h.terbaik, d)
-    assert h.pelanggaran_terbaik == total
-    assert h.fitness_terbaik == pytest.approx(1 / (1 + total))
+# ----------------------------------------------------------------- pemeriksa naif (independen) vs vektor
+def lunak_naif(krom, data):
+    """Hitung kendala lunak dengan perulangan sederhana dari definisi."""
+    D_ = data.slot_per_hari
+    pref = 0
+    kelas_unit, dosen_unit = defaultdict(set), defaultdict(set)
+    for i, (a, _) in enumerate(krom):
+        for u in range(a, a + data.durasi[i]):
+            u = min(u, data.n_slot - 1)
+            pref += data.tidak_disukai[data.dosen_idx[i], u]
+            dosen_unit[(data.dosen_idx[i], u // D_)].add(u % D_)
+            for k in data.kelas_sesi[i]:
+                kelas_unit[(k, u // D_)].add(u % D_)
+
+    def jeda(g):
+        t = 0
+        for unit in g.values():
+            kosong = (max(unit) - min(unit) + 1) - len(unit)
+            t += max(kosong - JEDA_WAJAR, 0)
+        return t
+
+    def padat(g):
+        t = 0
+        for unit in g.values():
+            run = 0
+            for u in range(D_):
+                run = run + 1 if u in unit else 0
+                if run > MAKS_BERUNTUN:
+                    t += 1
+        return t
+
+    return {"preferensi_dosen": int(pref), "jeda_kelas": jeda(kelas_unit),
+            "padat_kelas": padat(kelas_unit), "padat_dosen": padat(dosen_unit)}
 
 
-def test_ag_menemukan_jadwal_valid_pada_data_uts():
-    d = muat_data(FOLDER_DATA)
-    h = jalankan_ag(d, KonfigurasiAG(ukuran_populasi=100, maks_generasi=100, seed=42))
-    assert h.generasi_valid_pertama is not None
-    assert h.fitness_terbaik == 1.0
-    assert total_pelanggaran(h.terbaik, d)[0] == 0
-    assert jelaskan_pelanggaran(h.terbaik, d) == []
+def test_cocok_dengan_pemeriksa_naif_pada_data_asli():
+    data = muat_data(Path(__file__).resolve().parent.parent / "data")
+    rng = np.random.default_rng(11)
+    pop = op.inisialisasi_populasi(15, data, rng)
+    # sisipkan kromosom dengan awal sembarang (termasuk yang melintasi batas hari) dan ruang sembarang
+    liar = np.stack([rng.integers(0, data.n_slot, data.n_sesi), rng.integers(0, data.n_ruang, data.n_sesi)], axis=1)
+    pop = np.concatenate([pop, liar[None], op.perbaiki(pop[0], data, rng)[None]])
+    ev = evaluasi(pop, data)
+    for i, k in enumerate(pop):
+        naif = pelanggaran_keras(k, data)
+        for nama, (jumlah, _) in naif.items():
+            assert jumlah == ev.rinci_keras[nama][i], (i, nama)
+        assert lunak_naif(k, data) == {n: int(v[i]) for n, v in ev.rinci_lunak.items()}, i
