@@ -4,7 +4,14 @@ primaryColor = "#B7005E"
 backgroundColor = "#FFF8F8"
 secondaryBackgroundColor = "#FFFFFF"
 textColor = "#26171C"
-font = "sans serif"
+borderColor = "#26171C"
+showWidgetBorder = true
+baseRadius = "none"
+buttonRadius = "none"
+dataframeBorderColor = "#26171C"
+dataframeHeaderBackgroundColor = "#FFE8ED"
+dataframeHeaderTextColor = "#26171C"
+font = "sans-serif"
 
 [browser]
 gatherUsageStats = false
