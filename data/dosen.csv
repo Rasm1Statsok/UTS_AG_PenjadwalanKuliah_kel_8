@@ -1,22 +1,22 @@
 kode,nama,slot_tidak_disukai
-D01,AB,Senin-1;Jumat-3
-D02,AG,Jumat-3;Jumat-4
-D03,AR,Senin-1
-D04,CN,Jumat-3
-D05,DR,Rabu-5
-D06,DK,Jumat-3;Jumat-4
-D07,EC,Senin-1
-D08,ED,Jumat-3
-D09,FS,Jumat-3;Jumat-4
-D10,JP,Senin-1;Jumat-3
-D11,LI,Jumat-3
-D12,LH,Rabu-5
-D13,NN,Senin-1
-D14,NO,Jumat-3;Jumat-4
-D15,NK,Rabu-5
-D16,PU,Jumat-3
-D17,RP,Senin-1
-D18,RT,Jumat-3;Jumat-4
-D19,SG,Rabu-5
-D20,TL,Jumat-3
-D21,WI,Senin-1
+D01,Abertun Sagit Sahay,Senin-1;Jumat-3
+D02,Agus Sehatman Saragih,Jumat-3;Jumat-4
+D03,Ariesta Lestari,Senin-1
+D04,Christian Novan,Jumat-3
+D05,Deddy Ronaldo,Rabu-5
+D06,Devi Karolita,Jumat-3;Jumat-4
+D07,Efrans Christian,Senin-1
+D08,Enny Dwi Oktaviani,Jumat-3
+D09,Felicia Sylviana,Jumat-3;Jumat-4
+D10,Jadiaman Parhusip,Senin-1;Jumat-3
+D11,Licantik,Jumat-3
+D12,Liyando Hermawan Hasibuan,Rabu-5
+D13,Nahumi Nugrahaningsih,Senin-1
+D14,Nova Noor Kamala Sari,Jumat-3;Jumat-4
+D15,Novera Kristianti,Rabu-5
+D16,Purmasari,Jumat-3
+D17,Ressa Priskila,Senin-1
+D18,Rony Teguh,Jumat-3;Jumat-4
+D19,Septian Geges,Rabu-5
+D20,Tomas Leonardo,Jumat-3
+D21,Widiatry,Senin-1

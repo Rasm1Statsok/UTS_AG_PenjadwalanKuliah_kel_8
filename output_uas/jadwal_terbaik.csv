@@ -1,83 +1,83 @@
 hari,unit_mulai,unit_selesai,jam,kode_mk,mata_kuliah,sks,kelas,dosen,ruang,jumlah_mhs,kapasitas_ruang
-Senin,1,3,07.00-09.30,1DCP855030,Jaringan Syaraf Tiruan,3,TI-5A,NK,FT5,45,100
-Senin,1,3,07.00-09.30,1DCP531030,Pengantar Teknik Informatika,3,TI-1A,LI,FT8,50,90
-Senin,1,3,07.00-09.30,1DCP552030,Metode Numerik,3,TI-2B,LH,GKT-A-LT4,49,60
-Senin,2,4,07.50-10.20,1DCP120032,Program Profesional,3,TI-6A,AB,FT7,47,100
-Senin,2,4,07.50-10.20,1DCP855030,Jaringan Syaraf Tiruan,3,TI-5B,NN,GKT-A-LT5,45,60
-Senin,3,5,08.40-11.10,1DCP561030,Arsitektur dan Organisasi Komputer,3,TI-1B,PU,AUDIT,49,100
-Senin,3,5,08.40-11.10,1DCP842030,Rekayasa Perangkat Lunak,3,TI-2A,NO,FT4,50,50
-Senin,3,5,08.40-11.10,1DCP314030,Komputasi Paralel dan Terdistribusi,3,TI-4A,RT,FT9,46,100
-Senin,5,7,10.20-12.50,1DCP874030,Manajemen Proyek,3,TI-4B,LI,FT8,41,90
-Senin,6,8,11.10-13.40,1DCP913030,Kompleksitas Algoritma,3,TI-3A,TL,AULA-FT,48,100
-Senin,6,8,11.10-13.40,1DCP506030,Cloud Computing,3,TI-6A;TI-6B,SG,FT5,94,100
-Senin,6,8,11.10-13.40,1DCP081032,Algoritma dan Pemrograman I,3,TI-1A,NO,FT7,50,100
-Senin,7,8,12.00-13.40,1DCP062020,Kalkulus II,2,TI-2A,RT,FT4,50,50
-Senin,7,9,12.00-14.30,1DCP206020,Metodologi Penelitian,3,TI-5B,DK,GKT-A-LT4,45,60
-Senin,8,10,12.50-15.20,1DCP531030,Pengantar Teknik Informatika,3,TI-1B,JP,AUDIT,49,100
-Senin,8,10,12.50-15.20,1DCP913030,Kompleksitas Algoritma,3,TI-3B,AR,FT8,47,90
-Senin,9,11,13.40-16.10,1DCP456032,Internet of Things,3,TI-6A,PU,AULA-FT,47,100
-Senin,9,11,13.40-16.10,1DCP592030,Teori Bahasa dan Otomata,3,TI-2A,NK,FT5,50,100
-Senin,10,12,14.30-17.00,1DCP213032,Pemrograman Berorientasi Objek,3,TI-3A,WI,FT7,48,100
-Senin,10,12,14.30-17.00,1DCP174030,Statistika I,3,TI-4B,FS,GKT-A-LT4,41,60
-Senin,10,12,14.30-17.00,1DCP905030,Keamanan Data dan Informasi,3,TI-5B,SG,GKT-A-LT5,45,60
-Selasa,1,3,07.00-09.30,1DCP541030,Logika Diskrit,3,TI-1A,WI,FT6,50,100
-Selasa,2,4,07.50-10.20,1DCP182032,Struktur Data,3,TI-2B,TL,AULA-FT,49,100
-Selasa,2,4,07.50-10.20,1DCP516030,Secure Software Engineering,3,TI-6A;TI-6B,SG,FT7,94,100
-Selasa,2,4,07.50-10.20,1DCP874030,Manajemen Proyek,3,TI-4A,DR,FT8,46,90
-Selasa,3,5,08.40-11.10,1DCP404032,Basis Data II,3,TI-4B,NN,AUDIT,41,100
-Selasa,5,7,10.20-12.50,1DCP171030,Aljabar Vektor dan Matriks,3,TI-1B,ED,AULA-FT,49,100
-Selasa,5,7,10.20-12.50,1DCP737030,Administrasi Basis Data,3,TI-7,DK,FT7,30,100
-Selasa,5,7,10.20-12.50,1DCP254032,Pemrograman Web dan Mobile,3,TI-4A,EC,FT8,46,90
-Selasa,5,7,10.20-12.50,1DCP436030,Machine Learning,3,TI-6A,AR,GKT-A-LT4,47,60
-Selasa,6,8,11.10-13.40,1DCP254032,Pemrograman Web dan Mobile,3,TI-4B,AG,AUDIT,41,100
-Selasa,6,7,11.10-12.50,1DCP062020,Kalkulus II,2,TI-2B,LH,FT6,49,100
-Selasa,6,8,11.10-13.40,1DCP436030,Machine Learning,3,TI-6B,RP,GKT-A-LT5,47,60
-Selasa,7,9,12.00-14.30,1DCP685032,Data Mining,3,TI-5B,NO,FT4,45,50
-Selasa,8,10,12.50-15.20,1DCP182032,Struktur Data,3,TI-2A,DK,GKT-A-LT4,50,60
-Selasa,9,11,13.40-16.10,1DCP925032,Pengolahan Citra Digital,3,TI-5A,NK,FT5,45,100
-Selasa,9,11,13.40-16.10,1DCP282030,Sistem Operasi,3,TI-2B,LI,FT8,49,90
-Selasa,10,12,14.30-17.00,1DCP571032,Basis Data I,3,TI-3B,EC,AULA-FT,47,100
-Selasa,10,12,14.30-17.00,1DCP987030,Visualisasi Data,3,TI-7,AR,FT7,30,100
-Selasa,10,12,14.30-17.00,1DCP546030,Computer Vision,3,TI-6A;TI-6B,LH,FT9,94,100
-Selasa,10,12,14.30-17.00,1DCP334030,Grafika Komputer,3,TI-4A,DR,GKT-A-LT5,46,60
-Rabu,1,3,07.00-09.30,1DCP685032,Data Mining,3,TI-5A,NN,GKT-A-LT5,45,60
-Rabu,2,4,07.50-10.20,1DCP404032,Basis Data II,3,TI-4A,AR,FT9,46,100
-Rabu,3,5,08.40-11.10,1DCP081032,Algoritma dan Pemrograman I,3,TI-1B,AB,GKT-A-LT4,49,60
-Rabu,5,7,10.20-12.50,1DCP496030,Perancangan User Experience,3,TI-6A;TI-6B,RP,FT6,94,100
-Rabu,5,7,10.20-12.50,1DCP707030,Deep Learning,3,TI-7,NN,FT8,30,90
-Rabu,5,7,10.20-12.50,1DCP561030,Arsitektur dan Organisasi Komputer,3,TI-1A,JP,FT9,50,100
-Rabu,6,8,11.10-13.40,1DCP623030,Kecerdasan Buatan,3,TI-3A,AR,FT4,48,50
-Rabu,7,8,12.00-13.40,1DCP094020,Etika Profesi,2,TI-4A,FS,FT7,46,100
-Rabu,8,9,12.50-14.30,1DCP051020,Kalkulus I,2,TI-1A;TI-1B,RT,AULA-FT,99,100
-Rabu,8,10,12.50-15.20,1DCP334030,Grafika Komputer,3,TI-4B,TL,FT9,41,100
-Rabu,9,11,13.40-16.10,1DCP213032,Pemrograman Berorientasi Objek,3,TI-3B,PU,FT6,47,100
-Rabu,10,12,14.30-17.00,1DCP842030,Rekayasa Perangkat Lunak,3,TI-2B,DK,AUDIT,49,100
-Rabu,10,12,14.30-17.00,1DCP541030,Logika Diskrit,3,TI-1B,CN,GKT-A-LT4,49,60
-Kamis,1,3,07.00-09.30,1DCP313032,Jaringan Komputer,3,TI-3A,AG,FT6,48,100
-Kamis,1,3,07.00-09.30,1DCP120032,Program Profesional,3,TI-6B,LI,FT9,47,100
-Kamis,2,4,07.50-10.20,1DCP171030,Aljabar Vektor dan Matriks,3,TI-1A,FS,AULA-FT,50,100
-Kamis,2,4,07.50-10.20,1DCP206020,Metodologi Penelitian,3,TI-5A,PU,FT8,45,90
-Kamis,3,5,08.40-11.10,1DCP282030,Sistem Operasi,3,TI-2A,SG,FT5,50,100
-Kamis,3,5,08.40-11.10,1DCP623030,Kecerdasan Buatan,3,TI-3B,RP,GKT-A-LT5,47,60
-Kamis,4,6,09.30-12.00,1DCP456032,Internet of Things,3,TI-6B,EC,FT4,47,50
-Kamis,5,7,10.20-12.50,1DCP526030,Penalaran Komputer,3,TI-8,NK,FT7,38,100
-Kamis,5,7,10.20-12.50,1DCP717030,Penjaminan Mutu Perangkat Lunak,3,TI-7,JP,GKT-A-LT4,30,60
-Kamis,6,8,11.10-13.40,1DCP571032,Basis Data I,3,TI-3A,CN,AUDIT,48,100
-Kamis,6,8,11.10-13.40,1DCP223030,Interaksi Manusia dan Komputer,3,TI-3B,DR,FT8,47,90
-Kamis,7,9,12.00-14.30,1DCP905030,Keamanan Data dan Informasi,3,TI-5A,LH,FT5,45,100
-Kamis,8,10,12.50-15.20,1DCP092032,Algoritma dan Pemrograman II,3,TI-2A,EC,GKT-A-LT5,50,60
-Kamis,9,11,13.40-16.10,1DCP314030,Komputasi Paralel dan Terdistribusi,3,TI-4B,CN,AUDIT,41,100
-Kamis,10,12,14.30-17.00,1DCP092032,Algoritma dan Pemrograman II,3,TI-2B,AG,FT4,49,50
-Kamis,10,12,14.30-17.00,1DCP946030,Analisis dan Desain Perangkat Lunak,3,TI-5B,DR,FT7,45,100
-Kamis,10,12,14.30-17.00,1DCP727030,Requirement Engineering,3,TI-7,ED,FT8,30,90
-Jumat,1,2,07.00-08.40,1DCP094020,Etika Profesi,2,TI-4B,JP,FT4,41,50
-Jumat,2,4,07.50-10.20,1DCP111032,Sistem Digital,3,TI-1B,LH,AULA-FT,49,100
-Jumat,2,4,07.50-10.20,1DCP592030,Teori Bahasa dan Otomata,3,TI-2B,RP,FT8,49,90
-Jumat,8,10,12.50-15.20,1DCP174030,Statistika I,3,TI-4A,WI,FT5,46,100
-Jumat,8,10,12.50-15.20,1DCP223030,Interaksi Manusia dan Komputer,3,TI-3A,DK,FT9,48,100
-Jumat,8,10,12.50-15.20,1DCP925032,Pengolahan Citra Digital,3,TI-5B,NN,GKT-A-LT4,45,60
-Jumat,9,11,13.40-16.10,1DCP313032,Jaringan Komputer,3,TI-3B,SG,FT7,47,100
-Jumat,9,11,13.40-16.10,1DCP946030,Analisis dan Desain Perangkat Lunak,3,TI-5A,AB,GKT-A-LT5,45,60
-Jumat,10,12,14.30-17.00,1DCP111032,Sistem Digital,3,TI-1A,AG,FT4,50,50
-Jumat,10,12,14.30-17.00,1DCP787030,Algoritma Genetik (MKP),3,TI-7,NK,FT6,30,100
-Jumat,10,12,14.30-17.00,1DCP552030,Metode Numerik,3,TI-2A,FS,FT8,50,90
+Senin,1,3,07.00-09.30,1DCP855030,Jaringan Syaraf Tiruan,3,TI-5A,Novera Kristianti,FT5,45,100
+Senin,1,3,07.00-09.30,1DCP531030,Pengantar Teknik Informatika,3,TI-1A,Licantik,FT8,50,90
+Senin,1,3,07.00-09.30,1DCP552030,Metode Numerik,3,TI-2B,Liyando Hermawan Hasibuan,GKT-A-LT4,49,60
+Senin,2,4,07.50-10.20,1DCP120032,Program Profesional,3,TI-6A,Abertun Sagit Sahay,FT7,47,100
+Senin,2,4,07.50-10.20,1DCP855030,Jaringan Syaraf Tiruan,3,TI-5B,Nahumi Nugrahaningsih,GKT-A-LT5,45,60
+Senin,3,5,08.40-11.10,1DCP561030,Arsitektur dan Organisasi Komputer,3,TI-1B,Purmasari,AUDIT,49,100
+Senin,3,5,08.40-11.10,1DCP842030,Rekayasa Perangkat Lunak,3,TI-2A,Nova Noor Kamala Sari,FT4,50,50
+Senin,3,5,08.40-11.10,1DCP314030,Komputasi Paralel dan Terdistribusi,3,TI-4A,Rony Teguh,FT9,46,100
+Senin,5,7,10.20-12.50,1DCP874030,Manajemen Proyek,3,TI-4B,Licantik,FT8,41,90
+Senin,6,8,11.10-13.40,1DCP913030,Kompleksitas Algoritma,3,TI-3A,Tomas Leonardo,AULA-FT,48,100
+Senin,6,8,11.10-13.40,1DCP506030,Cloud Computing,3,TI-6A;TI-6B,Septian Geges,FT5,94,100
+Senin,6,8,11.10-13.40,1DCP081032,Algoritma dan Pemrograman I,3,TI-1A,Nova Noor Kamala Sari,FT7,50,100
+Senin,7,8,12.00-13.40,1DCP062020,Kalkulus II,2,TI-2A,Rony Teguh,FT4,50,50
+Senin,7,9,12.00-14.30,1DCP206020,Metodologi Penelitian,3,TI-5B,Devi Karolita,GKT-A-LT4,45,60
+Senin,8,10,12.50-15.20,1DCP531030,Pengantar Teknik Informatika,3,TI-1B,Jadiaman Parhusip,AUDIT,49,100
+Senin,8,10,12.50-15.20,1DCP913030,Kompleksitas Algoritma,3,TI-3B,Ariesta Lestari,FT8,47,90
+Senin,9,11,13.40-16.10,1DCP456032,Internet of Things,3,TI-6A,Purmasari,AULA-FT,47,100
+Senin,9,11,13.40-16.10,1DCP592030,Teori Bahasa dan Otomata,3,TI-2A,Novera Kristianti,FT5,50,100
+Senin,10,12,14.30-17.00,1DCP213032,Pemrograman Berorientasi Objek,3,TI-3A,Widiatry,FT7,48,100
+Senin,10,12,14.30-17.00,1DCP174030,Statistika I,3,TI-4B,Felicia Sylviana,GKT-A-LT4,41,60
+Senin,10,12,14.30-17.00,1DCP905030,Keamanan Data dan Informasi,3,TI-5B,Septian Geges,GKT-A-LT5,45,60
+Selasa,1,3,07.00-09.30,1DCP541030,Logika Diskrit,3,TI-1A,Widiatry,FT6,50,100
+Selasa,2,4,07.50-10.20,1DCP182032,Struktur Data,3,TI-2B,Tomas Leonardo,AULA-FT,49,100
+Selasa,2,4,07.50-10.20,1DCP516030,Secure Software Engineering,3,TI-6A;TI-6B,Septian Geges,FT7,94,100
+Selasa,2,4,07.50-10.20,1DCP874030,Manajemen Proyek,3,TI-4A,Deddy Ronaldo,FT8,46,90
+Selasa,3,5,08.40-11.10,1DCP404032,Basis Data II,3,TI-4B,Nahumi Nugrahaningsih,AUDIT,41,100
+Selasa,5,7,10.20-12.50,1DCP171030,Aljabar Vektor dan Matriks,3,TI-1B,Enny Dwi Oktaviani,AULA-FT,49,100
+Selasa,5,7,10.20-12.50,1DCP737030,Administrasi Basis Data,3,TI-7,Devi Karolita,FT7,30,100
+Selasa,5,7,10.20-12.50,1DCP254032,Pemrograman Web dan Mobile,3,TI-4A,Efrans Christian,FT8,46,90
+Selasa,5,7,10.20-12.50,1DCP436030,Machine Learning,3,TI-6A,Ariesta Lestari,GKT-A-LT4,47,60
+Selasa,6,8,11.10-13.40,1DCP254032,Pemrograman Web dan Mobile,3,TI-4B,Agus Sehatman Saragih,AUDIT,41,100
+Selasa,6,7,11.10-12.50,1DCP062020,Kalkulus II,2,TI-2B,Liyando Hermawan Hasibuan,FT6,49,100
+Selasa,6,8,11.10-13.40,1DCP436030,Machine Learning,3,TI-6B,Ressa Priskila,GKT-A-LT5,47,60
+Selasa,7,9,12.00-14.30,1DCP685032,Data Mining,3,TI-5B,Nova Noor Kamala Sari,FT4,45,50
+Selasa,8,10,12.50-15.20,1DCP182032,Struktur Data,3,TI-2A,Devi Karolita,GKT-A-LT4,50,60
+Selasa,9,11,13.40-16.10,1DCP925032,Pengolahan Citra Digital,3,TI-5A,Novera Kristianti,FT5,45,100
+Selasa,9,11,13.40-16.10,1DCP282030,Sistem Operasi,3,TI-2B,Licantik,FT8,49,90
+Selasa,10,12,14.30-17.00,1DCP571032,Basis Data I,3,TI-3B,Efrans Christian,AULA-FT,47,100
+Selasa,10,12,14.30-17.00,1DCP987030,Visualisasi Data,3,TI-7,Ariesta Lestari,FT7,30,100
+Selasa,10,12,14.30-17.00,1DCP546030,Computer Vision,3,TI-6A;TI-6B,Liyando Hermawan Hasibuan,FT9,94,100
+Selasa,10,12,14.30-17.00,1DCP334030,Grafika Komputer,3,TI-4A,Deddy Ronaldo,GKT-A-LT5,46,60
+Rabu,1,3,07.00-09.30,1DCP685032,Data Mining,3,TI-5A,Nahumi Nugrahaningsih,GKT-A-LT5,45,60
+Rabu,2,4,07.50-10.20,1DCP404032,Basis Data II,3,TI-4A,Ariesta Lestari,FT9,46,100
+Rabu,3,5,08.40-11.10,1DCP081032,Algoritma dan Pemrograman I,3,TI-1B,Abertun Sagit Sahay,GKT-A-LT4,49,60
+Rabu,5,7,10.20-12.50,1DCP496030,Perancangan User Experience,3,TI-6A;TI-6B,Ressa Priskila,FT6,94,100
+Rabu,5,7,10.20-12.50,1DCP707030,Deep Learning,3,TI-7,Nahumi Nugrahaningsih,FT8,30,90
+Rabu,5,7,10.20-12.50,1DCP561030,Arsitektur dan Organisasi Komputer,3,TI-1A,Jadiaman Parhusip,FT9,50,100
+Rabu,6,8,11.10-13.40,1DCP623030,Kecerdasan Buatan,3,TI-3A,Ariesta Lestari,FT4,48,50
+Rabu,7,8,12.00-13.40,1DCP094020,Etika Profesi,2,TI-4A,Felicia Sylviana,FT7,46,100
+Rabu,8,9,12.50-14.30,1DCP051020,Kalkulus I,2,TI-1A;TI-1B,Rony Teguh,AULA-FT,99,100
+Rabu,8,10,12.50-15.20,1DCP334030,Grafika Komputer,3,TI-4B,Tomas Leonardo,FT9,41,100
+Rabu,9,11,13.40-16.10,1DCP213032,Pemrograman Berorientasi Objek,3,TI-3B,Purmasari,FT6,47,100
+Rabu,10,12,14.30-17.00,1DCP842030,Rekayasa Perangkat Lunak,3,TI-2B,Devi Karolita,AUDIT,49,100
+Rabu,10,12,14.30-17.00,1DCP541030,Logika Diskrit,3,TI-1B,Christian Novan,GKT-A-LT4,49,60
+Kamis,1,3,07.00-09.30,1DCP313032,Jaringan Komputer,3,TI-3A,Agus Sehatman Saragih,FT6,48,100
+Kamis,1,3,07.00-09.30,1DCP120032,Program Profesional,3,TI-6B,Licantik,FT9,47,100
+Kamis,2,4,07.50-10.20,1DCP171030,Aljabar Vektor dan Matriks,3,TI-1A,Felicia Sylviana,AULA-FT,50,100
+Kamis,2,4,07.50-10.20,1DCP206020,Metodologi Penelitian,3,TI-5A,Purmasari,FT8,45,90
+Kamis,3,5,08.40-11.10,1DCP282030,Sistem Operasi,3,TI-2A,Septian Geges,FT5,50,100
+Kamis,3,5,08.40-11.10,1DCP623030,Kecerdasan Buatan,3,TI-3B,Ressa Priskila,GKT-A-LT5,47,60
+Kamis,4,6,09.30-12.00,1DCP456032,Internet of Things,3,TI-6B,Efrans Christian,FT4,47,50
+Kamis,5,7,10.20-12.50,1DCP526030,Penalaran Komputer,3,TI-8,Novera Kristianti,FT7,38,100
+Kamis,5,7,10.20-12.50,1DCP717030,Penjaminan Mutu Perangkat Lunak,3,TI-7,Jadiaman Parhusip,GKT-A-LT4,30,60
+Kamis,6,8,11.10-13.40,1DCP571032,Basis Data I,3,TI-3A,Christian Novan,AUDIT,48,100
+Kamis,6,8,11.10-13.40,1DCP223030,Interaksi Manusia dan Komputer,3,TI-3B,Deddy Ronaldo,FT8,47,90
+Kamis,7,9,12.00-14.30,1DCP905030,Keamanan Data dan Informasi,3,TI-5A,Liyando Hermawan Hasibuan,FT5,45,100
+Kamis,8,10,12.50-15.20,1DCP092032,Algoritma dan Pemrograman II,3,TI-2A,Efrans Christian,GKT-A-LT5,50,60
+Kamis,9,11,13.40-16.10,1DCP314030,Komputasi Paralel dan Terdistribusi,3,TI-4B,Christian Novan,AUDIT,41,100
+Kamis,10,12,14.30-17.00,1DCP092032,Algoritma dan Pemrograman II,3,TI-2B,Agus Sehatman Saragih,FT4,49,50
+Kamis,10,12,14.30-17.00,1DCP946030,Analisis dan Desain Perangkat Lunak,3,TI-5B,Deddy Ronaldo,FT7,45,100
+Kamis,10,12,14.30-17.00,1DCP727030,Requirement Engineering,3,TI-7,Enny Dwi Oktaviani,FT8,30,90
+Jumat,1,2,07.00-08.40,1DCP094020,Etika Profesi,2,TI-4B,Jadiaman Parhusip,FT4,41,50
+Jumat,2,4,07.50-10.20,1DCP111032,Sistem Digital,3,TI-1B,Liyando Hermawan Hasibuan,AULA-FT,49,100
+Jumat,2,4,07.50-10.20,1DCP592030,Teori Bahasa dan Otomata,3,TI-2B,Ressa Priskila,FT8,49,90
+Jumat,8,10,12.50-15.20,1DCP174030,Statistika I,3,TI-4A,Widiatry,FT5,46,100
+Jumat,8,10,12.50-15.20,1DCP223030,Interaksi Manusia dan Komputer,3,TI-3A,Devi Karolita,FT9,48,100
+Jumat,8,10,12.50-15.20,1DCP925032,Pengolahan Citra Digital,3,TI-5B,Nahumi Nugrahaningsih,GKT-A-LT4,45,60
+Jumat,9,11,13.40-16.10,1DCP313032,Jaringan Komputer,3,TI-3B,Septian Geges,FT7,47,100
+Jumat,9,11,13.40-16.10,1DCP946030,Analisis dan Desain Perangkat Lunak,3,TI-5A,Abertun Sagit Sahay,GKT-A-LT5,45,60
+Jumat,10,12,14.30-17.00,1DCP111032,Sistem Digital,3,TI-1A,Agus Sehatman Saragih,FT4,50,50
+Jumat,10,12,14.30-17.00,1DCP787030,Algoritma Genetik (MKP),3,TI-7,Novera Kristianti,FT6,30,100
+Jumat,10,12,14.30-17.00,1DCP552030,Metode Numerik,3,TI-2A,Felicia Sylviana,FT8,50,90
