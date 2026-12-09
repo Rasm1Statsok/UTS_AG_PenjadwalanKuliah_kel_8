@@ -147,28 +147,29 @@ python -m pytest -v
 
 ### 1. Jadwal Terbaik (Single Run, seed 42, 150 generasi)
 
+- **Konfigurasi**: `pop=100`, `pc=0.8`, `pm=0.01`, `seleksi=roulette`, `repair=True`, `mutasi_adaptif=True`, `imigran=0.05`
 - **Fitness terbaik**: `1.000000` (biaya `0.0`)
-- **Generasi valid pertama**: `5`
+- **Generasi valid pertama**: `12`
 - **Pelanggaran keras**: `0` (termasuk 0 bentrok dan 0 sesi pada Jumat `10.20–12.50`)
 - **Pelanggaran lunak**: `0` (`preferensi_dosen = 0`, `jeda_kelas = 0`, `padat_kelas = 0`, `padat_dosen = 0`)
 - **Verifikator independen (`verifikator.py`)**: `VALID` untuk seluruh 82 sesi.
 
 ### 2. Perbandingan 30 Run: AG Dasar (UTS) vs AG Terbaik (UAS)
 
-Disimpan di `output_uas/eksperimen_banding/` (80 generasi, `pop=100`, `pc=0.8`, `pm=0.02`, seleksi turnamen, 30 seed identik):
+Disimpan di `output_uas/eksperimen_banding/` (80 generasi, `pop=100`, `pc=0.8`, `pm=0.01`, `seleksi=roulette`, 30 seed identik):
 
 | Metode           | Valid (%)  | Gen Valid Pertama (rata-rata ± std) | Pelanggaran Keras | Biaya Lunak (rata-rata ± std) | Biaya Total (rata-rata ± std) | Fitness (rata-rata ± std) | Waktu (detik) |
 | ---------------- | ---------- | ----------------------------------- | ----------------- | ----------------------------- | ----------------------------- | ------------------------- | ------------- |
-| AG dasar (UTS)   | 30,0%      | 68,67 ± 10,00                       | 1,10 ± 0,92       | 27,93 ± 7,92                  | 1127,93 ± 922,67              | 0,0114 ± 0,0176           | 1,08 ± 0,05   |
-| AG terbaik (UAS) | **100,0%** | **7,50 ± 1,59**                     | **0,00 ± 0,00**   | **2,40 ± 1,85**               | **2,40 ± 1,85**               | **0,4025 ± 0,2616**       | 5,45 ± 2,59   |
+| AG dasar (UTS)   | 0,0%       | —                                   | 19,97 ± 7,35      | 40,70 ± 9,53                  | 20007,37 ± 7346,74            | 0,0001 ± 0,0000           | 0,59 ± 0,06   |
+| AG terbaik (UAS) | **100,0%** | **7,50 ± 1,83**                     | **0,00 ± 0,00**   | **0,00 ± 0,00**               | **0,00 ± 0,00**               | **1,0000 ± 0,0000**       | 4,35 ± 0,48   |
 
-- **Uji Wilcoxon signed-rank** (biaya total): $W = 0{,}0$, $p = 1{,}73 \times 10^{-6}$ (**signifikan** pada $\alpha = 0{,}05$).
-- **Uji-t berpasangan** (fitness): $t = -8{,}11$, $p = 6{,}05 \times 10^{-9}$ (**signifikan** pada $\alpha = 0{,}05$).
+- **Uji Wilcoxon signed-rank** (biaya total & fitness): $W = 0{,}0$, $p = 1{,}86 \times 10^{-9}$ (**signifikan** pada $\alpha = 0{,}05$).
+- **Uji-t berpasangan** (biaya total): $t = 14{,}92$, $p = 3{,}88 \times 10^{-15}$ (**signifikan** pada $\alpha = 0{,}05$).
 
 ### 3. Ablasi & Penyetelan Parameter
 
-- Hasil lengkap eksperimen ablasi (`output_uas/eksperimen_ablasi/ringkasan.csv`) menunjukkan bahwa **repair operator** merupakan kontributor paling menentukan (meningkatkan tingkat validitas dari 0% menjadi 100% dalam 80 generasi).
-- Hasil penyetelan parameter terkontrol (`output_uas/eksperimen_tuning/ringkasan.csv`) menunjukkan seluruh konfigurasi dengan perbaikan operator mencapai **100% valid**, dengan biaya lunak terbaik pada `pm = 0.01` (`1,00 ± 1,22`) dan seleksi `roulette` (`0,80 ± 0,84`).
+- Hasil penyetelan parameter terkontrol (`output_uas/eksperimen_tuning/ringkasan.csv`) menunjukkan seluruh konfigurasi mencapai **100% valid**, dengan performa terbaik pada `pm = 0,01` (biaya lunak `1,20 ± 2,17`; fitness `0,7333`) dan seleksi `roulette` (biaya lunak `0,00 ± 0,00`; fitness `1,0000`).
+- Hasil eksperimen ablasi (`output_uas/eksperimen_ablasi/ringkasan.csv`) pada parameter terbaik menunjukkan **repair operator** menjadi faktor paling menentukan (meningkatkan validitas dari `0%` menjadi `100%` dengan fitness `1,0000`), sementara penambahan **mutasi adaptif** dan **random immigrants** mempercepat penemuan solusi valid pertama secara bertahap (`9,40` → `9,00` → `8,00` generasi).
 
 ## Integritas Akademik
 
