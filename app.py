@@ -1,6 +1,6 @@
-"""Schedulino: Aplikasi Web Optimasi Penjadwalan Kuliah (Algoritma Genetika).
+"""Aplikasi Web Optimasi Penjadwalan Kuliah (Algoritma Genetika).
 
-Mengikuti desain Stitch Vibrant Toon Studio (Schedulino) — Polished untuk Streamlit 1.68+:
+Mengikuti desain Vibrant Toon Studio — Polished untuk Streamlit 1.68+:
 - Layout full-width tanpa sidebar (top horizontal control bar + 4-kolom KPI + grid mingguan penuh + analitik & ekspor).
 - Palet ceria kontras tinggi: Magenta Berry (#B7005E), Teal (#006A61), Electric Indigo (#4B41E1),
   Sunny Yellow (#FACC15), kertas hangat (#FFF8F8), dan garis tinta (#26171C).
@@ -26,7 +26,7 @@ from src.output import ringkasan_pelanggaran, tabel_daftar, tabel_grid
 
 # ------------------------------------------------------------------ Konfigurasi Halaman
 st.set_page_config(
-    page_title="Schedulino | Penjadwalan Kuliah AG",
+    page_title="Optimasi Penjadwalan Kuliah | TI UPR",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -1079,8 +1079,8 @@ st.markdown(
         <div class="toon-mascot">{SVG_MASCOT}</div>
         <div>
           <div class="toon-title-row">
-            <h1 class="toon-title">Schedulino</h1>
-            <span class="toon-tag">GA Timetabler</span>
+            <div class="toon-title">Optimasi Penjadwalan Kuliah</div>
+            <span class="toon-tag">Algoritma Genetika · Kel 8</span>
           </div>
           <p class="toon-subtitle">Program Studi Teknik Informatika, Fakultas Teknik, Universitas Palangka Raya</p>
         </div>
@@ -1376,7 +1376,7 @@ else:
 st.markdown(
     """
     <footer class="toon-footer">
-      <span>Schedulino · Program Studi Teknik Informatika, Universitas Palangka Raya</span>
+      <span>Optimasi Penjadwalan Kuliah · Kelompok 8 · Program Studi Teknik Informatika, Universitas Palangka Raya</span>
       <span>Seluruh operator Algoritma Genetika ditulis dari nol tanpa DEAP/PyGAD</span>
     </footer>
     """,
