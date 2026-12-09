@@ -125,7 +125,8 @@ def main():
     seeds = [a.seed_awal + i for i in range(a.runs)]
 
     if a.mode == "ablasi":
-        konf = [(lbl, kw, a.pop[0]) for lbl, kw in ABLASI.items()]
+        base = dict(pc=a.pc[0], pm=a.pm[0], seleksi=a.seleksi[0])
+        konf = [(lbl, {**base, **kw}, a.pop[0]) for lbl, kw in ABLASI.items()]
     elif a.mode == "tuning":
         dasar = dict(pc=0.8, pm=0.05, seleksi="turnamen", repair=True,
                      mutasi_adaptif=a.adaptif, imigran=a.imigran)
@@ -182,9 +183,11 @@ def main():
 
     plt.figure(figsize=(9, 5))
     for label, k in kurva.items():
-        plt.semilogy(np.mean(k, axis=0), label=label)
+        plt.plot(np.mean(k, axis=0), label=label)
+    plt.yscale("symlog", linthresh=1.0)
+    plt.ylim(bottom=-0.1)
     plt.xlabel("Generasi")
-    plt.ylabel(f"Rata-rata biaya terbaik ({a.runs} run, skala log)")
+    plt.ylabel(f"Rata-rata biaya terbaik ({a.runs} run, skala symlog)")
     plt.title("Konvergensi per konfigurasi")
     plt.grid(alpha=.3, which="both")
     plt.legend(fontsize=7)

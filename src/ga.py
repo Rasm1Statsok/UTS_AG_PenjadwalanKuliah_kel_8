@@ -110,28 +110,32 @@ def jalankan_ag(data: DataJadwal, cfg: KonfigurasiAG, bobot=None, verbose=False)
         # --- bentuk generasi baru
         elit = op.ambil_elit(pop, ev.fit, cfg.n_elit)
         n_anak = N - len(elit)
-        if cfg.seleksi == "turnamen":
-            idx_induk = pilih(ev.fit, n_anak + 1, rng, k=cfg.k_turnamen)
-        else:
-            idx_induk = pilih(ev.fit, n_anak + 1, rng)
+        n_im = int(round(cfg.imigran * n_anak))
+        n_evol = n_anak - n_im
 
         anak = []
-        for j in range(0, n_anak, 2):
-            p1, p2 = pop[idx_induk[j]], pop[idx_induk[j + 1]]
-            if rng.random() < cfg.pc:
-                a1, a2 = silang(p1, p2, rng)
+        if n_evol > 0:
+            if cfg.seleksi == "turnamen":
+                idx_induk = pilih(ev.fit, n_evol + 1, rng, k=cfg.k_turnamen)
             else:
-                a1, a2 = p1.copy(), p2.copy()
-            for a in (a1, a2):
-                a = op.mutasi_acak(a, pm_t, data, rng, kap)
-                if cfg.repair and rng.random() < cfg.p_repair:
-                    a = op.perbaiki(a, data, rng, cfg.maks_sesi_repair)
-                anak.append(a)
-        anak = np.array(anak[:n_anak])
+                idx_induk = pilih(ev.fit, n_evol + 1, rng)
 
-        n_im = int(round(cfg.imigran * n_anak))
+            for j in range(0, n_evol, 2):
+                p1, p2 = pop[idx_induk[j]], pop[idx_induk[j + 1]]
+                if rng.random() < cfg.pc:
+                    a1, a2 = silang(p1, p2, rng)
+                else:
+                    a1, a2 = p1.copy(), p2.copy()
+                for a in (a1, a2):
+                    a = op.mutasi_acak(a, pm_t, data, rng, kap)
+                    if cfg.repair and rng.random() < cfg.p_repair:
+                        a = op.perbaiki(a, data, rng, cfg.maks_sesi_repair)
+                    anak.append(a)
+        anak = np.array(anak[:n_evol]) if n_evol > 0 else pop[:0].copy()
+
         if n_im > 0:
-            anak[-n_im:] = op.imigran_acak(n_im, data, rng, kap)
+            imigran = op.imigran_acak(n_im, data, rng, kap)
+            anak = np.concatenate([anak, imigran]) if len(anak) else imigran
 
         pop = np.concatenate([elit, anak]) if len(elit) else anak
         ev = evaluasi(pop, data, bobot)
