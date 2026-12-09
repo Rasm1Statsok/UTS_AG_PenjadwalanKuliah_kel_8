@@ -1,3 +1,3 @@
 konfigurasi,n_run,persen_valid,gen_valid_rata2,gen_valid_std,keras_rata2,keras_std,lunak_rata2,lunak_std,lunak_min,biaya_rata2,biaya_std,fitness_rata2,fitness_std,waktu_rata2_detik,waktu_std_detik
-AG dasar (UTS),30,30.0,68.6667,10.0,1.1,0.9229,27.9333,7.9217,12.0,1127.9333,922.6689,0.0114,0.0176,1.0833,0.0484
-AG terbaik (UAS),30,100.0,7.5,1.592,0.0,0.0,2.4,1.8495,0.0,2.4,1.8495,0.4025,0.2616,5.4506,2.5907
+AG dasar (UTS),30,0.0,,,19.9667,7.346,40.7,9.5309,20.0,20007.3667,7346.7438,0.0001,0.0,0.5931,0.0626
+AG terbaik (UAS),30,100.0,7.5,1.8336,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,4.3538,0.4774

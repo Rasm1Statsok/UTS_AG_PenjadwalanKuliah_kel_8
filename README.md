@@ -6,13 +6,13 @@ Proyek Kelompok Algoritma Genetika, Tahap **UAS** (lanjutan dari tahap UTS). Pro
 
 ## Anggota dan Peran
 
-| Nama | NIM | Peran |
-|---|---|---|
-| Muhammad Rasmi Baihaqi | 2430205030008 | Ketua / Analis Masalah |
-| Erwin Bernianto | 2430105030027 | Programmer Inti AG |
-| Moris Nedik | 2430105030022 | Programmer Fitness & Validasi |
-| Diki Adriyan | 2430205030007 | Analis Eksperimen |
-| Ahmad Faris Al Porisi | 2430205030009 | Penulis & Presenter |
+| Nama                   | NIM           | Peran                         |
+| ---------------------- | ------------- | ----------------------------- |
+| Muhammad Rasmi Baihaqi | 2430205030008 | Ketua / Analis Masalah        |
+| Erwin Bernianto        | 2430105030027 | Programmer Inti AG            |
+| Moris Nedik            | 2430105030022 | Programmer Fitness & Validasi |
+| Diki Adriyan           | 2430205030007 | Analis Eksperimen             |
+| Ahmad Faris Al Porisi  | 2430205030009 | Penulis & Presenter           |
 
 ## Struktur Repository
 
@@ -78,9 +78,11 @@ Data disusun dari Jadwal Kuliah Fakultas Teknik UPR (Prodi S-1 Teknik Informatik
 ## Rancangan AG (Pengembangan UAS)
 
 ### 1. Representasi Kromosom
-Array integer berukuran `(82, 2)`. Gen ke-*i* berisi `(unit_awal_global, indeks_ruang)` dengan `unit_awal_global` $\in [0, 59]$ dan `indeks_ruang` $\in [0, 9]$. Sesi dengan durasi $d$ SKS menempati unit berurutan $[u, u + d - 1]$.
+
+Array integer berukuran `(82, 2)`. Gen ke-_i_ berisi `(unit_awal_global, indeks_ruang)` dengan `unit_awal_global` $\in [0, 59]$ dan `indeks_ruang` $\in [0, 9]$. Sesi dengan durasi $d$ SKS menempati unit berurutan $[u, u + d - 1]$.
 
 ### 2. Fungsi Fitness Berbobot (Kendala Keras & Lunak)
+
 $$\text{biaya} = 1000 \times (\text{total pelanggaran keras}) + \sum_j w_j \cdot \text{pelanggaran lunak}_j$$
 $$\text{fitness} = \frac{1}{1 + \text{biaya}}$$
 
@@ -98,7 +100,9 @@ $$\text{fitness} = \frac{1}{1 + \text{biaya}}$$
   4. `jeda_kelas` (bobot `1.0`): unit kosong antar kuliah pada hari yang sama melebihi batas wajar (2 unit)
 
 ### 3. Perbaikan Operator (UAS)
+
 Selain operator dasar UTS (inisialisasi acak, seleksi roulette wheel & turnamen, crossover satu titik & uniform, mutasi acak, elitisme), tahap UAS menambahkan 3 perbaikan operator yang seluruhnya ditulis sendiri:
+
 1. **Repair operator** (`perbaiki()` di `src/operators.py`): memindahkan sesi yang bentrok atau melanggar preferensi dosen ke pasangan `(unit, ruang)` sah dengan konflik minimum.
 2. **Mutasi adaptif** (`mutasi_adaptif` di `src/ga.py`): menaikkan probabilitas mutasi `pm` secara bertahap hingga `pm_maks` saat populasi stagnan, lalu menurunkannya kembali saat ditemukan perbaikan.
 3. **Random immigrants** (`imigran_acak()` di `src/operators.py`): mengganti sebagian kecil populasi anak tiap generasi dengan individu acak baru untuk menjaga diversitas.
@@ -106,30 +110,35 @@ Selain operator dasar UTS (inisialisasi acak, seleksi roulette wheel & turnamen,
 ## Cara Menjalankan
 
 ### 1. Aplikasi Web Interaktif (Streamlit)
+
 ```bash
 streamlit run app.py
 ```
+
 Fitur aplikasi: unggah data CSV (atau gunakan data bawaan), atur parameter AG & bobot fitness, jalankan AG, lihat grafik konvergensi & tabel jadwal (semua / per kelas / per dosen), serta unduh jadwal ke CSV dan Excel (`.xlsx`).
 
 ### 2. Menjalankan AG via CLI & Verifikator Independen
+
 ```bash
-python main.py --repair --adaptif --imigran 0.05 --pop 100 --gen 150 --pm 0.02 --seed 42 --out output_uas
+python main.py --repair --adaptif --imigran 0.05 --pop 100 --gen 150 --pc 0.8 --pm 0.01 --seleksi roulette --seed 42 --out output_uas
 python verifikator.py --data data --jadwal output_uas/jadwal_terbaik.csv
 ```
 
 ### 3. Menjalankan Eksperimen Terkontrol
-```bash
-# 1. Ablasi perbaikan operator (vs AG dasar UTS)
-python eksperimen.py --mode ablasi --runs 5 --gen 80 --out output_uas/eksperimen_ablasi
 
-# 2. Penyetelan parameter terkontrol (pop: 50/100/200, pc: 0.6/0.8/0.9, pm: 0.01/0.05/0.1, seleksi)
+```bash
+# 1. Penyetelan parameter terkontrol (pop: 50/100/200, pc: 0.6/0.8/0.9, pm: 0.01/0.05/0.1, seleksi)
 python eksperimen.py --mode tuning --runs 5 --gen 60 --adaptif --imigran 0.05 --out output_uas/eksperimen_tuning
 
+# 2. Ablasi perbaikan operator (vs AG dasar UTS) pada parameter terbaik
+python eksperimen.py --mode ablasi --runs 5 --gen 80 --pm 0.01 --seleksi roulette --out output_uas/eksperimen_ablasi
+
 # 3. Perbandingan 30 run (AG terbaik UAS vs AG dasar UTS) + uji statistik Wilcoxon & uji-t
-python eksperimen.py --mode banding --runs 30 --gen 80 --pop 100 --pc 0.8 --pm 0.02 --seleksi turnamen --adaptif --imigran 0.05 --out output_uas/eksperimen_banding
+python eksperimen.py --mode banding --runs 30 --gen 80 --pop 100 --pc 0.8 --pm 0.01 --seleksi roulette --adaptif --imigran 0.05 --out output_uas/eksperimen_banding
 ```
 
 ### 4. Menjalankan Unit Test
+
 ```bash
 python -m pytest -v
 ```
@@ -137,6 +146,7 @@ python -m pytest -v
 ## Ringkasan Hasil Eksperimen UAS
 
 ### 1. Jadwal Terbaik (Single Run, seed 42, 150 generasi)
+
 - **Fitness terbaik**: `1.000000` (biaya `0.0`)
 - **Generasi valid pertama**: `5`
 - **Pelanggaran keras**: `0` (termasuk 0 bentrok dan 0 sesi pada Jumat `10.20–12.50`)
@@ -144,17 +154,19 @@ python -m pytest -v
 - **Verifikator independen (`verifikator.py`)**: `VALID` untuk seluruh 82 sesi.
 
 ### 2. Perbandingan 30 Run: AG Dasar (UTS) vs AG Terbaik (UAS)
+
 Disimpan di `output_uas/eksperimen_banding/` (80 generasi, `pop=100`, `pc=0.8`, `pm=0.02`, seleksi turnamen, 30 seed identik):
 
-| Metode | Valid (%) | Gen Valid Pertama (rata-rata ± std) | Pelanggaran Keras | Biaya Lunak (rata-rata ± std) | Biaya Total (rata-rata ± std) | Fitness (rata-rata ± std) | Waktu (detik) |
-|---|---|---|---|---|---|---|---|
-| AG dasar (UTS) | 30,0% | 68,67 ± 10,00 | 1,10 ± 0,92 | 27,93 ± 7,92 | 1127,93 ± 922,67 | 0,0114 ± 0,0176 | 1,08 ± 0,05 |
-| AG terbaik (UAS) | **100,0%** | **7,50 ± 1,59** | **0,00 ± 0,00** | **2,40 ± 1,85** | **2,40 ± 1,85** | **0,4025 ± 0,2616** | 5,45 ± 2,59 |
+| Metode           | Valid (%)  | Gen Valid Pertama (rata-rata ± std) | Pelanggaran Keras | Biaya Lunak (rata-rata ± std) | Biaya Total (rata-rata ± std) | Fitness (rata-rata ± std) | Waktu (detik) |
+| ---------------- | ---------- | ----------------------------------- | ----------------- | ----------------------------- | ----------------------------- | ------------------------- | ------------- |
+| AG dasar (UTS)   | 30,0%      | 68,67 ± 10,00                       | 1,10 ± 0,92       | 27,93 ± 7,92                  | 1127,93 ± 922,67              | 0,0114 ± 0,0176           | 1,08 ± 0,05   |
+| AG terbaik (UAS) | **100,0%** | **7,50 ± 1,59**                     | **0,00 ± 0,00**   | **2,40 ± 1,85**               | **2,40 ± 1,85**               | **0,4025 ± 0,2616**       | 5,45 ± 2,59   |
 
 - **Uji Wilcoxon signed-rank** (biaya total): $W = 0{,}0$, $p = 1{,}73 \times 10^{-6}$ (**signifikan** pada $\alpha = 0{,}05$).
 - **Uji-t berpasangan** (fitness): $t = -8{,}11$, $p = 6{,}05 \times 10^{-9}$ (**signifikan** pada $\alpha = 0{,}05$).
 
 ### 3. Ablasi & Penyetelan Parameter
+
 - Hasil lengkap eksperimen ablasi (`output_uas/eksperimen_ablasi/ringkasan.csv`) menunjukkan bahwa **repair operator** merupakan kontributor paling menentukan (meningkatkan tingkat validitas dari 0% menjadi 100% dalam 80 generasi).
 - Hasil penyetelan parameter terkontrol (`output_uas/eksperimen_tuning/ringkasan.csv`) menunjukkan seluruh konfigurasi dengan perbaikan operator mencapai **100% valid**, dengan biaya lunak terbaik pada `pm = 0.01` (`1,00 ± 1,22`) dan seleksi `roulette` (`0,80 ± 0,84`).
 
