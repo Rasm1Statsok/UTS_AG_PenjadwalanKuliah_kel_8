@@ -480,7 +480,7 @@ def render_timetable_html(daftar: pd.DataFrame, data: DataJadwal, kelas=None, do
         for h_idx in range(data.n_hari):
             slot_global = data.slot_ke_indeks(h_idx, u_idx)
             if data.terblokir[slot_global]:
-                tds.append('<td class="tt-blocked">Terblokir<br/>Sholat Jumat</td>')
+                tds.append('<td class="tt-blocked">Terblokir</td>')
                 continue
             sesi_list = cells.get((h_idx, u_num), [])
             if not sesi_list:
@@ -514,7 +514,7 @@ def render_timetable_html(daftar: pd.DataFrame, data: DataJadwal, kelas=None, do
         '<div class="tt-legend">'
         '<span><span class="tt-swatch" style="background:#EFF6FF;border:1px solid #BFDBFE"></span>Kelas tunggal</span>'
         '<span><span class="tt-swatch" style="background:#FEF3C7;border:1px solid #FCD34D"></span>Kelas gabungan (A;B)</span>'
-        '<span><span class="tt-swatch" style="background:#FDE68A;border:1px solid #F59E0B"></span>Blokir wajib Sholat Jumat (10.20-12.50)</span>'
+        '<span><span class="tt-swatch" style="background:#FDE68A;border:1px solid #F59E0B"></span>Slot terblokir (blokir.csv)</span>'
         "</div>"
     )
 
@@ -728,12 +728,13 @@ elif data is None:
         unsafe_allow_html=True,
     )
 else:
+    ket_blokir = "Sesuai blokir.csv" if int(data.terblokir.sum()) > 0 else "Tidak ada blokir"
     render_kpi_strip([
         ("Sesi Kuliah", f"{data.n_sesi}", f"{int(data.durasi.sum())} unit (@50 mnt)", ""),
         ("Dosen Pengampu", f"{len(data.dosen)}", "Dengan preferensi waktu", ""),
-        ("Ruang Kuliah", f"{data.n_ruang}", "Kapasitas 50 sampai 100 mhs", ""),
-        ("Kelas Mahasiswa", f"{len(data.kelas)}", "Kelas A, B, dan gabungan", ""),
-        ("Unit Terblokir", f"{int(data.terblokir.sum())}", "Jumat 10.20-12.50", ""),
+        ("Ruang Kuliah", f"{data.n_ruang}", f"Kapasitas {int(data.kapasitas.min())} sampai {int(data.kapasitas.max())} mhs", ""),
+        ("Kelas Mahasiswa", f"{len(data.kelas)}", "Kelas tunggal & gabungan", ""),
+        ("Unit Terblokir", f"{int(data.terblokir.sum())}", ket_blokir, ""),
     ])
 
 # ------------------------------------------------------------------ Workspace Utama
@@ -748,7 +749,7 @@ if "hasil_ag" in st.session_state:
         st.markdown(
             f'<div class="result-banner valid">{ICON_CHECK}<div>'
             f'<strong>Jadwal valid ditemukan pada generasi ke-{hasil.generasi_valid_pertama}.</strong> '
-            f'Seluruh {d_res.n_sesi} sesi bebas bentrok dosen, ruang, kelas, kapasitas, dan blokir Jumat 10.20-12.50 '
+            f'Seluruh {d_res.n_sesi} sesi bebas bentrok dosen, ruang, kelas, kapasitas, dan slot terblokir '
             f'(biaya lunak berbobot: <strong>{hasil.biaya_lunak:.1f}</strong>).</div></div>',
             unsafe_allow_html=True,
         )
@@ -843,7 +844,7 @@ if "hasil_ag" in st.session_state:
     with tab_validasi:
         v1, v2 = st.columns(2)
         with v1:
-            st.markdown("#### Kendala Keras (Bobot 1000)")
+            st.markdown(f"#### Kendala Keras (Bobot {b_res['keras']:g})")
             df_keras = pd.DataFrame([
                 {"Kendala": k, "Jumlah Pelanggaran": ringkas[k]}
                 for k in ("dosen_bentrok", "ruang_bentrok", "kelas_bentrok", "kapasitas", "unit_terblokir", "lintas_hari")
@@ -881,7 +882,7 @@ elif data is not None:
             f"Dosen ({len(data.dosen)})",
             f"Ruang ({data.n_ruang})",
             f"Kelas ({len(data.kelas)})",
-            f"Blokir Jumat ({int(data.terblokir.sum())})",
+            f"Slot Terblokir ({int(data.terblokir.sum())})",
         ])
         t_mk.dataframe(data.mata_kuliah, width="stretch", height=340, hide_index=True)
         t_dos.dataframe(data.dosen, width="stretch", height=340, hide_index=True)
