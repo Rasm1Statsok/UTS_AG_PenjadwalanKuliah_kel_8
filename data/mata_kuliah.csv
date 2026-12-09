@@ -1,21 +1,48 @@
 kode,nama,sks,dosen,kelas
-1DCP171030,Aljabar Vektor dan Matriks,3,D01,TI-1
-1DCP531030,Pengantar Teknik Informatika,3,D01,TI-1
-1DCP541030,Logika Diskrit,3,D02,TI-1
-1DCP081032,Algoritma dan Pemrograman I,3,D02,TI-1
-1DCP213032,Pemrograman Berorientasi Objek,3,D02,TI-3
-1DCP913030,Kompleksitas Algoritma,3,D03,TI-3
-1DCP313032,Jaringan Komputer,3,D03,TI-3
-1DCP223030,Interaksi Manusia dan Komputer,3,D04,TI-3
-1DCP571032,Basis Data I,3,D04,TI-3
-1DCP623030,Kecerdasan Buatan,3,D05,TI-3
-1DCP206020,Metodologi Penelitian,3,D01,TI-5
-1DCP905030,Keamanan Data dan Informasi,3,D03,TI-5
-1DCP925032,Pengolahan Citra Digital,3,D06,TI-5
-1DCP946030,Analisis dan Desain Perangkat Lunak,3,D08,TI-5
-1DCP737030,Administrasi Basis Data,3,D04,TI-7
-1DCP987030,Visualisasi Data,3,D05,TI-7
-1DCP717030,Penjaminan Mutu Perangkat Lunak,3,D06,TI-7
+1DCP081032,Algoritma dan Pemrograman I,3,D01,TI-1
+1DCP171030,Aljabar Vektor dan Matriks,3,D08,TI-1
+1DCP561030,Arsitektur dan Organisasi Komputer,3,D10,TI-1
+1DCP051020,Kalkulus I,2,D18,TI-1
+1DCP541030,Logika Diskrit,3,D04,TI-1
+1DCP531030,Pengantar Teknik Informatika,3,D09,TI-1
+1DCP111032,Sistem Digital,3,D02,TI-1
+1DCP092032,Algoritma dan Pemrograman II,3,D07,TI-2
+1DCP062020,Kalkulus II,2,D12,TI-2
+1DCP552030,Metode Numerik,3,D01,TI-2
+1DCP842030,Rekayasa Perangkat Lunak,3,D06,TI-2
+1DCP282030,Sistem Operasi,3,D11,TI-2
+1DCP182032,Struktur Data,3,D20,TI-2
+1DCP592030,Teori Bahasa dan Otomata,3,D15,TI-2
+1DCP571032,Basis Data I,3,D14,TI-3
+1DCP223030,Interaksi Manusia dan Komputer,3,D05,TI-3
+1DCP313032,Jaringan Komputer,3,D19,TI-3
+1DCP623030,Kecerdasan Buatan,3,D03,TI-3
+1DCP913030,Kompleksitas Algoritma,3,D02,TI-3
+1DCP213032,Pemrograman Berorientasi Objek,3,D16,TI-3
+1DCP404032,Basis Data II,3,D13,TI-4
+1DCP094020,Etika Profesi,2,D09,TI-4
+1DCP334030,Grafika Komputer,3,D05,TI-4
+1DCP314030,Komputasi Paralel dan Terdistribusi,3,D04,TI-4
+1DCP874030,Manajemen Proyek,3,D11,TI-4
+1DCP254032,Pemrograman Web dan Mobile,3,D07,TI-4
+1DCP174030,Statistika I,3,D21,TI-4
+1DCP946030,Analisis dan Desain Perangkat Lunak,3,D17,TI-5
+1DCP685032,Data Mining,3,D03,TI-5
+1DCP855030,Jaringan Syaraf Tiruan,3,D13,TI-5
+1DCP905030,Keamanan Data dan Informasi,3,D12,TI-5
+1DCP206020,Metodologi Penelitian,3,D06,TI-5
+1DCP925032,Pengolahan Citra Digital,3,D15,TI-5
+1DCP506030,Cloud Computing,3,D19,TI-6
+1DCP546030,Computer Vision,3,D02,TI-6
+1DCP456032,Internet of Things,3,D16,TI-6
+1DCP436030,Machine Learning,3,D14,TI-6
+1DCP496030,Perancangan User Experience,3,D17,TI-6
+1DCP120032,Program Profesional,3,D01,TI-6
+1DCP516030,Secure Software Engineering,3,D12,TI-6
+1DCP737030,Administrasi Basis Data,3,D06,TI-7
+1DCP787030,Algoritma Genetik (MKP),3,D15,TI-7
+1DCP707030,Deep Learning,3,D13,TI-7
+1DCP717030,Penjaminan Mutu Perangkat Lunak,3,D10,TI-7
 1DCP727030,Requirement Engineering,3,D08,TI-7
-1DCP707030,Deep Learning,3,D07,TI-7
-1DCP787030,Algoritma Genetik (MKP),3,D07,TI-7
+1DCP987030,Visualisasi Data,3,D03,TI-7
+1DCP526030,Penalaran Komputer,3,D03,TI-8
