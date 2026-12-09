@@ -80,8 +80,10 @@ def ekspor(krom, data: DataJadwal, folder="output", nama="jadwal_terbaik", bobot
 def plot_konvergensi(hasil, path, judul="Konvergensi AG"):
     gen = range(len(hasil.riwayat_biaya))
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 4.2))
-    a1.semilogy(gen, hasil.riwayat_biaya, lw=2)
-    a1.set_xlabel("Generasi"); a1.set_ylabel("Biaya terbaik (skala log)")
+    a1.plot(gen, hasil.riwayat_biaya, lw=2)
+    a1.set_yscale("symlog", linthresh=1.0)
+    a1.set_ylim(bottom=-0.1)
+    a1.set_xlabel("Generasi"); a1.set_ylabel("Biaya terbaik (skala symlog)")
     a1.set_title("Biaya = 1000 x keras + lunak berbobot"); a1.grid(alpha=.3, which="both")
     a2.plot(gen, hasil.riwayat_keras, lw=2, color="tab:red")
     a2.set_xlabel("Generasi"); a2.set_ylabel("Pelanggaran keras (individu terbaik)")
