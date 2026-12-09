@@ -32,7 +32,7 @@ def tabel_daftar(krom, data: DataJadwal) -> pd.DataFrame:
 def tabel_grid(daftar: pd.DataFrame, data: DataJadwal, kelas=None, dosen=None) -> pd.DataFrame:
     """Tabel unit x hari. Sesi 3 SKS muncul di 3 baris berurutan.
 
-    Isi sel: 'kode_mk kelas (ruang)'. Bisa disaring per kelas (termasuk sesi gabungan) atau per dosen.
+    Isi sel menampilkan nama mata kuliah, kelas (jika tidak disaring per kelas), dan ruang.
     """
     df = daftar
     if kelas is not None:
@@ -42,7 +42,7 @@ def tabel_grid(daftar: pd.DataFrame, data: DataJadwal, kelas=None, dosen=None) -
     idx = [f"{i + 1} ({j})" for i, j in enumerate(data.jam_slot)]
     grid = pd.DataFrame("", index=idx, columns=HARI)
     for _, b in df.iterrows():
-        teks = f"{b.mata_kuliah}" if kelas else f"{b.kode_mk} {b.kelas}"
+        teks = f"{b.mata_kuliah}" if kelas else f"{b.mata_kuliah} [{b.kelas}]"
         teks += f" ({b.ruang})"
         for u in range(b.unit_mulai, b.unit_selesai + 1):
             sel = grid.at[idx[u - 1], b.hari]

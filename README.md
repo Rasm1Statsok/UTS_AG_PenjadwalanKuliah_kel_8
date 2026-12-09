@@ -1,10 +1,10 @@
-# Optimasi Penjadwalan Kuliah dengan Algoritma Genetika (UTS)
+# Optimasi Penjadwalan Kuliah dengan Algoritma Genetika (UAS)
 
-Proyek Kelompok Algoritma Genetika, Tahap UTS. Program ini menyusun jadwal kuliah otomatis (hari × slot × ruang) memakai Algoritma Genetika (AG) yang seluruh operator geneticanya ditulis sendiri tanpa library AG siap pakai (DEAP, PyGAD, dan sejenisnya). Library pendukung yang dipakai: NumPy, Pandas, Matplotlib, dan openpyxl.
+Proyek Kelompok Algoritma Genetika, Tahap **UAS** (lanjutan dari tahap UTS). Program ini menyusun jadwal kuliah otomatis (hari × unit 50 menit × ruang) menggunakan Algoritma Genetika (AG) yang seluruh operator genetika dan perbaikannya ditulis sendiri dari nol tanpa library AG siap pakai (DEAP, PyGAD, dan sejenisnya). Library pendukung yang dipakai: NumPy, Pandas, Matplotlib, SciPy, openpyxl, dan Streamlit.
 
-**Program Studi Teknik Informatika, Universitas Palangkaraya, Kelompok 8**
+**Program Studi Teknik Informatika, Universitas Palangka Raya — Kelompok 8**
 
-## Anggota dan peran
+## Anggota dan Peran
 
 | Nama | NIM | Peran |
 |---|---|---|
@@ -14,189 +14,150 @@ Proyek Kelompok Algoritma Genetika, Tahap UTS. Program ini menyusun jadwal kulia
 | Diki Adriyan | 2430205030007 | Analis Eksperimen |
 | Ahmad Faris Al Porisi | 2430205030009 | Penulis & Presenter |
 
-## Struktur repository
+## Struktur Repository
 
-```
+```text
 UTS_AG_PenjadwalanKuliah_kel_8/
 ├── data/
-│   ├── dosen.csv          8 dosen dan slot yang tidak disukai
-│   ├── kelas.csv          4 kelas (TI-1, TI-3, TI-5, TI-7) dan jumlah mahasiswa
-│   ├── mata_kuliah.csv    20 mata kuliah: kode, nama, sks, dosen, kelas
-│   ├── ruang.csv          5 ruang dan kapasitasnya
-│   └── slot.csv           5 slot waktu per hari
-├── output/
-│   └── eksperimen/        hasil eksperimen dan jadwal terbaik
-│       ├── generasi_valid.png
-│       ├── hasil_run.csv
-│       ├── jadwal_terbaik.csv
-│       ├── konvergensi_rata2.png
-│       └── ringkasan.csv
+│   ├── blokir.csv           slot terblokir (Jumat 10.20–12.50 / unit 5–7 untuk Sholat Jumat)
+│   ├── dosen.csv            21 dosen dan unit waktu yang tidak disukai
+│   ├── kelas.csv            14 kelas (TI-1A..TI-6B, TI-7, TI-8) dan jumlah mahasiswa
+│   ├── mata_kuliah.csv      82 sesi kuliah (kelas A & B Prodi TI dari jadwal Ganjil & Genap)
+│   ├── ruang.csv            10 ruang Fakultas Teknik UPR dan kapasitasnya
+│   └── slot.csv             12 unit waktu per hari (@50 menit, 07.00–17.00)
+├── output_uas/
+│   ├── eksperimen_ablasi/   perbandingan AG dasar (UTS) vs perbaikan operator
+│   ├── eksperimen_tuning/   penyetelan parameter terkontrol (pop, pc, pm, seleksi)
+│   ├── eksperimen_banding/  perbandingan 30 run (AG UTS vs AG UAS) + uji statistik Wilcoxon & t-test
+│   ├── jadwal_terbaik.csv   jadwal terbaik hasil AG UAS (lolos verifikator.py)
+│   ├── jadwal_terbaik.xlsx  jadwal terbaik (Daftar, Grid Semua, Grid per Kelas, Ringkasan, Pelanggaran)
+│   └── konvergensi.png      grafik konvergensi biaya & pelanggaran keras
 ├── src/
 │   ├── __init__.py
-│   ├── data_loader.py     membaca CSV dan mengubahnya menjadi indeks integer
-│   ├── fitness.py         fungsi fitness, kendala keras, kendala lunak, validasi kromosom
-│   ├── ga.py              loop evolusi AG (generational dengan elitisme)
-│   ├── operators.py       inisialisasi, seleksi, crossover, mutasi, elitisme
-│   └── output.py          tabel jadwal, ekspor CSV/Excel, grafik konvergensi
+│   ├── data_loader.py       membaca CSV, validasi, dan pra-proses indeks integer
+│   ├── fitness.py           fungsi fitness berbobot (6 kendala keras + 4 kendala lunak)
+│   ├── ga.py                loop evolusi AG (elitisme, mutasi adaptif, repair, random immigrants)
+│   ├── operators.py         operator dasar + repair operator + random immigrants (ditulis manual)
+│   └── output.py            tabel jadwal, ekspor CSV/Excel, grafik konvergensi
 ├── tests/
 │   ├── conftest.py
-│   └── test_fitness.py    unit test fungsi fitness dan pengecekan kendala
-├── .gitignore
-├── eksperimen.py          menjalankan AG berulang (4 kombinasi operator × 10 seed)
-├── main.py                menjalankan AG satu kali dan menghasilkan jadwal terbaik
+│   ├── helpers.py
+│   ├── test_data_loader.py  unit test pemuatan data, SKS, sesi gabungan, dan blokir
+│   ├── test_fitness.py      unit test kendala keras, kendala lunak, dan fitness berbobot
+│   ├── test_ga.py           uji integrasi AG & verifikator independen
+│   └── test_operators.py    unit test seluruh operator genetika & repair
+├── app.py                   aplikasi web interaktif berbasis Streamlit
+├── eksperimen.py            skrip eksperimen terkontrol (ablasi, tuning, grid, banding 30 run)
+├── main.py                  menjalankan AG satu kali dan mengekspor jadwal terbaik
+├── verifikator.py           pemeriksa independen jadwal (tanpa memakai kode src/)
 ├── README.md
 └── requirements.txt
 ```
 
-## Persyaratan dan instalasi
+## Persyaratan dan Instalasi
 
-Butuh Python 3.10 atau lebih baru dan pip. Langkah di terminal (di VS Code: Terminal, New Terminal):
+Membutuhkan Python 3.10 atau lebih baru dan `pip`:
 
-```
+```bash
 git clone https://github.com/Rasm1Statsok/UTS_AG_PenjadwalanKuliah_kel_8.git
 cd UTS_AG_PenjadwalanKuliah_kel_8
 pip install -r requirements.txt
 ```
 
-Jika `pip` tidak dikenali, pakai `python -m pip install -r requirements.txt` (di Windows bisa juga `py -m pip install -r requirements.txt`).
+## Data Skala UAS
 
-Pustaka yang dipakai: numpy, pandas, matplotlib, openpyxl.
+Data disusun dari Jadwal Kuliah Fakultas Teknik UPR (Prodi S-1 Teknik Informatika, gabungan semester ganjil dan genap termasuk kelas A dan kelas B) agar memenuhi target skala UAS (~60+ mata kuliah, ~20 dosen, 10 ruang):
 
-## Data
+- **82 sesi kuliah** (total 241 unit kuliah @50 menit; mendukung sesi kelas tunggal maupun kelas gabungan seperti `TI-1A;TI-1B` dan `TI-6A;TI-6B`)
+- **21 dosen** (`data/dosen.csv`) beserta preferensi waktu tidak disukai
+- **10 ruang** (`data/ruang.csv`: `GKT-A-LT4`, `GKT-A-LT5`, `FT4`–`FT9`, `AUDIT`, `AULA-FT`)
+- **14 kelas** (`data/kelas.csv`: `TI-1A`, `TI-1B`, ..., `TI-6B`, `TI-7`, `TI-8`)
+- **5 hari × 12 unit/hari** (`data/slot.csv`, @50 menit dari `07.00` hingga `17.00`; 2 SKS = 2 unit berurutan, 3 SKS = 3 unit berurutan)
+- **Blokir Sholat Jumat** (`data/blokir.csv`): Jumat unit 5, 6, dan 7 (`10.20–12.50`) dikosongkan sebagai kendala keras.
 
-Data adalah jadwal prodi yang disederhanakan, dengan skala UTS: 20 mata kuliah, 8 dosen, 5 ruang, 4 kelas, dan 5 hari × 5 slot waktu (25 slot per minggu).
+## Rancangan AG (Pengembangan UAS)
 
-| Berkas | Isi |
-|---|---|
-| `mata_kuliah.csv` | kode, nama, sks, kode dosen, kode kelas |
-| `dosen.csv` | kode, nama (inisial), `slot_tidak_disukai` (format `Hari-slot`, dipisah `;`) |
-| `ruang.csv` | kode ruang, kapasitas |
-| `kelas.csv` | kode kelas, jumlah mahasiswa |
-| `slot.csv` | nomor slot dan jam (07.00-08.40, 08.40-10.20, 10.20-12.00, 12.50-14.30, 14.30-16.10) |
+### 1. Representasi Kromosom
+Array integer berukuran `(82, 2)`. Gen ke-*i* berisi `(unit_awal_global, indeks_ruang)` dengan `unit_awal_global` $\in [0, 59]$ dan `indeks_ruang` $\in [0, 9]$. Sesi dengan durasi $d$ SKS menempati unit berurutan $[u, u + d - 1]$.
 
-Asumsi pemodelan: setiap mata kuliah dijadwalkan sebagai **satu sesi** yang menempati **satu slot**. Kolom `sks` ada di data tetapi belum dipakai pada tahap UTS.
+### 2. Fungsi Fitness Berbobot (Kendala Keras & Lunak)
+$$\text{biaya} = 1000 \times (\text{total pelanggaran keras}) + \sum_j w_j \cdot \text{pelanggaran lunak}_j$$
+$$\text{fitness} = \frac{1}{1 + \text{biaya}}$$
 
-## Cara menjalankan
+- **Kendala keras** (bobot `1000.0` — jauh lebih besar dari kendala lunak agar AG memprioritaskan solusi valid sebelum mengoptimalkan kualitas):
+  1. `dosen_bentrok`: dosen mengajar lebih dari 1 sesi pada unit yang sama
+  2. `ruang_bentrok`: ruang dipakai lebih dari 1 sesi pada unit yang sama
+  3. `kelas_bentrok`: kelas mahasiswa memiliki lebih dari 1 sesi pada unit yang sama
+  4. `kapasitas`: jumlah mahasiswa sesi melebihi kapasitas ruang
+  5. `unit_terblokir`: sesi menempati unit terblokir (Jumat `10.20–12.50`)
+  6. `lintas_hari`: sesi melewati batas akhir hari
+- **Kendala lunak**:
+  1. `preferensi_dosen` (bobot `3.0`): unit kuliah jatuh pada slot yang tidak disukai dosen
+  2. `padat_kelas` (bobot `2.0`): kuliah mahasiswa berturut-turut melebihi 6 unit (300 menit) tanpa jeda
+  3. `padat_dosen` (bobot `2.0`): jadwal mengajar dosen berturut-turut melebihi 6 unit
+  4. `jeda_kelas` (bobot `1.0`): unit kosong antar kuliah pada hari yang sama melebihi batas wajar (2 unit)
 
-Semua perintah dijalankan dari folder utama repository.
+### 3. Perbaikan Operator (UAS)
+Selain operator dasar UTS (inisialisasi acak, seleksi roulette wheel & turnamen, crossover satu titik & uniform, mutasi acak, elitisme), tahap UAS menambahkan 3 perbaikan operator yang seluruhnya ditulis sendiri:
+1. **Repair operator** (`perbaiki()` di `src/operators.py`): memindahkan sesi yang bentrok atau melanggar preferensi dosen ke pasangan `(unit, ruang)` sah dengan konflik minimum.
+2. **Mutasi adaptif** (`mutasi_adaptif` di `src/ga.py`): menaikkan probabilitas mutasi `pm` secara bertahap hingga `pm_maks` saat populasi stagnan, lalu menurunkannya kembali saat ditemukan perbaikan.
+3. **Random immigrants** (`imigran_acak()` di `src/operators.py`): mengganti sebagian kecil populasi anak tiap generasi dengan individu acak baru untuk menjaga diversitas.
 
-**Menjalankan AG satu kali (menghasilkan jadwal terbaik):**
+## Cara Menjalankan
 
+### 1. Aplikasi Web Interaktif (Streamlit)
+```bash
+streamlit run app.py
 ```
-python main.py
-```
+Fitur aplikasi: unggah data CSV (atau gunakan data bawaan), atur parameter AG & bobot fitness, jalankan AG, lihat grafik konvergensi & tabel jadwal (semua / per kelas / per dosen), serta unduh jadwal ke CSV dan Excel (`.xlsx`).
 
-Pilihan parameter:
-
-| Opsi | Nilai bawaan | Keterangan |
-|---|---|---|
-| `--data` | `data` | folder data CSV |
-| `--out` | `output` | folder keluaran |
-| `--pop` | 100 | ukuran populasi |
-| `--gen` | 300 | jumlah generasi maksimum |
-| `--pc` | 0.8 | probabilitas crossover |
-| `--pm` | 0.05 | probabilitas mutasi per gen |
-| `--seleksi` | `turnamen` | `turnamen` atau `roulette` |
-| `--crossover` | `uniform` | `uniform` atau `satu_titik` |
-| `--elit` | 2 | jumlah individu elit |
-| `--seed` | 42 | seed acak (hasil dapat direproduksi) |
-
-Contoh:
-
-```
-python main.py --seleksi roulette --crossover satu_titik --pop 50 --gen 500 --seed 7
-```
-
-**Menjalankan eksperimen (4 kombinasi operator × 10 seed):**
-
-```
-python eksperimen.py
-python eksperimen.py --runs 10 --gen 300 --pop 20
+### 2. Menjalankan AG via CLI & Verifikator Independen
+```bash
+python main.py --repair --adaptif --imigran 0.05 --pop 100 --gen 150 --pm 0.02 --seed 42 --out output_uas
+python verifikator.py --data data --jadwal output_uas/jadwal_terbaik.csv
 ```
 
-**Menjalankan unit test:**
+### 3. Menjalankan Eksperimen Terkontrol
+```bash
+# 1. Ablasi perbaikan operator (vs AG dasar UTS)
+python eksperimen.py --mode ablasi --runs 5 --gen 80 --out output_uas/eksperimen_ablasi
 
-```
-pip install pytest
-python -m pytest
-```
+# 2. Penyetelan parameter terkontrol (pop: 50/100/200, pc: 0.6/0.8/0.9, pm: 0.01/0.05/0.1, seleksi)
+python eksperimen.py --mode tuning --runs 5 --gen 60 --adaptif --imigran 0.05 --out output_uas/eksperimen_tuning
 
-(`pytest` belum tercantum di `requirements.txt`.)
-
-## Keluaran
-
-| File | Dibuat oleh | Isi |
-|---|---|---|
-| `output/jadwal_terbaik.csv` | `main.py` | jadwal terbaik, satu baris per sesi kuliah |
-| `output/jadwal_terbaik.xlsx` | `main.py` | sheet Daftar, Grid Semua, Grid per kelas, dan Pelanggaran |
-| `output/konvergensi.png` | `main.py` | grafik fitness terbaik, rata-rata, dan terburuk per generasi |
-| `output/eksperimen/hasil_run.csv` | `eksperimen.py` | hasil tiap run (40 baris) |
-| `output/eksperimen/ringkasan.csv` | `eksperimen.py` | ringkasan per konfigurasi |
-| `output/eksperimen/konvergensi_rata2.png` | `eksperimen.py` | konvergensi rata-rata tiap kombinasi operator |
-| `output/eksperimen/generasi_valid.png` | `eksperimen.py` | sebaran generasi solusi valid pertama |
-
-Jadwal terbaik juga dicetak di terminal dalam bentuk tabel hari × slot.
-
-## Rancangan AG
-
-**Kromosom.** Array bilangan bulat berukuran (20, 2). Gen ke-*i* adalah pasangan (slot global, indeks ruang) untuk sesi kuliah ke-*i*, dengan slot global 0 sampai 24 (hari × 5 + slot dalam hari) dan indeks ruang 0 sampai 4. Dosen dan kelas melekat pada mata kuliah sehingga tidak perlu dikodekan di kromosom.
-
-**Kendala keras** (menentukan fitness). Pelanggaran dihitung sebagai jumlah "kelebihan" pada tiap kelompok yang bentrok (jika *k* sesi berbagi dosen/ruang/kelas dan slot yang sama, pelanggarannya *k* − 1):
-
-1. dosen mengajar di dua tempat pada slot yang sama
-2. ruang dipakai dua kelas pada slot yang sama
-3. kelas mahasiswa memiliki dua sesi pada slot yang sama
-4. jumlah mahasiswa melebihi kapasitas ruang
-
-**Fungsi fitness.**
-
-```
-fitness = 1 / (1 + total pelanggaran keras)
+# 3. Perbandingan 30 run (AG terbaik UAS vs AG dasar UTS) + uji statistik Wilcoxon & uji-t
+python eksperimen.py --mode banding --runs 30 --gen 80 --pop 100 --pc 0.8 --pm 0.02 --seleksi turnamen --adaptif --imigran 0.05 --out output_uas/eksperimen_banding
 ```
 
-Nilai 1,0 berarti jadwal valid (tanpa pelanggaran keras).
+### 4. Menjalankan Unit Test
+```bash
+python -m pytest -v
+```
 
-**Kendala lunak** (pada UTS hanya dihitung dan dilaporkan, belum masuk fitness): preferensi waktu dosen (sesi yang jatuh pada slot tidak disukai) dan jeda panjang (dua slot kosong berturut-turut atau lebih di antara dua sesi kelas yang sama pada hari yang sama).
+## Ringkasan Hasil Eksperimen UAS
 
-**Operator genetika** (semuanya ditulis sendiri di `src/operators.py`):
+### 1. Jadwal Terbaik (Single Run, seed 42, 150 generasi)
+- **Fitness terbaik**: `1.000000` (biaya `0.0`)
+- **Generasi valid pertama**: `5`
+- **Pelanggaran keras**: `0` (termasuk 0 bentrok dan 0 sesi pada Jumat `10.20–12.50`)
+- **Pelanggaran lunak**: `0` (`preferensi_dosen = 0`, `jeda_kelas = 0`, `padat_kelas = 0`, `padat_dosen = 0`)
+- **Verifikator independen (`verifikator.py`)**: `VALID` untuk seluruh 82 sesi.
 
-| Tahap | Pilihan |
-|---|---|
-| Inisialisasi | populasi acak (slot dan ruang acak untuk tiap gen) |
-| Seleksi | roulette wheel (buatan sendiri) dan turnamen (k = 3) |
-| Crossover | satu titik dan uniform (pasangan slot-ruang tidak dipisah) |
-| Mutasi | acak per gen dengan peluang `pm`: ganti slot, ganti ruang, atau keduanya |
-| Elitisme | 2 individu terbaik disalin langsung ke generasi berikutnya |
+### 2. Perbandingan 30 Run: AG Dasar (UTS) vs AG Terbaik (UAS)
+Disimpan di `output_uas/eksperimen_banding/` (80 generasi, `pop=100`, `pc=0.8`, `pm=0.02`, seleksi turnamen, 30 seed identik):
 
-## Hasil ringkas
+| Metode | Valid (%) | Gen Valid Pertama (rata-rata ± std) | Pelanggaran Keras | Biaya Lunak (rata-rata ± std) | Biaya Total (rata-rata ± std) | Fitness (rata-rata ± std) | Waktu (detik) |
+|---|---|---|---|---|---|---|---|
+| AG dasar (UTS) | 30,0% | 68,67 ± 10,00 | 1,10 ± 0,92 | 27,93 ± 7,92 | 1127,93 ± 922,67 | 0,0114 ± 0,0176 | 1,08 ± 0,05 |
+| AG terbaik (UAS) | **100,0%** | **7,50 ± 1,59** | **0,00 ± 0,00** | **2,40 ± 1,85** | **2,40 ± 1,85** | **0,4025 ± 0,2616** | 5,45 ± 2,59 |
 
-Satu kali run dengan pengaturan bawaan (populasi 100, 300 generasi, pc 0,8, pm 0,05, turnamen + uniform, elit 2, seed 42):
+- **Uji Wilcoxon signed-rank** (biaya total): $W = 0{,}0$, $p = 1{,}73 \times 10^{-6}$ (**signifikan** pada $\alpha = 0{,}05$).
+- **Uji-t berpasangan** (fitness): $t = -8{,}11$, $p = 6{,}05 \times 10^{-9}$ (**signifikan** pada $\alpha = 0{,}05$).
 
-| Ukuran | Nilai |
-|---|---|
-| Fitness terbaik | 1,0000 (jadwal valid) |
-| Generasi valid pertama | 0 |
-| Pelanggaran keras | 0 (dosen, ruang, kelas, kapasitas semuanya 0) |
-| Preferensi dosen dilanggar | 0 |
-| Jeda panjang | 7 |
+### 3. Ablasi & Penyetelan Parameter
+- Hasil lengkap eksperimen ablasi (`output_uas/eksperimen_ablasi/ringkasan.csv`) menunjukkan bahwa **repair operator** merupakan kontributor paling menentukan (meningkatkan tingkat validitas dari 0% menjadi 100% dalam 80 generasi).
+- Hasil penyetelan parameter terkontrol (`output_uas/eksperimen_tuning/ringkasan.csv`) menunjukkan seluruh konfigurasi dengan perbaikan operator mencapai **100% valid**, dengan biaya lunak terbaik pada `pm = 0.01` (`1,00 ± 1,22`) dan seleksi `roulette` (`0,80 ± 0,84`).
 
-Eksperimen 10 seed (1000–1009) pada setiap kombinasi operator, populasi 100 dan 300 generasi:
+## Integritas Akademik
 
-| Konfigurasi | Run valid | Generasi valid pertama (rata-rata ± std) | Rentang | Fitness rata-rata populasi akhir | Waktu rata-rata (detik) |
-|---|---|---|---|---|---|
-| turnamen + uniform | 10/10 | 2,2 ± 1,55 | 0–4 | 0,8167 | 0,114 |
-| turnamen + satu titik | 10/10 | 2,1 ± 1,66 | 0–5 | 0,8429 | 0,105 |
-| roulette + uniform | 10/10 | 2,2 ± 1,93 | 0–6 | 0,7698 | 0,108 |
-| roulette + satu titik | 10/10 | 2,3 ± 1,89 | 0–6 | 0,7724 | 0,111 |
-
-Catatan: seluruh 40 run menemukan jadwal valid dalam beberapa generasi pertama, dan selisih antar-konfigurasi lebih kecil daripada simpangan bakunya, sehingga pada data skala UTS ini belum ada bukti satu kombinasi operator lebih unggul dari yang lain. Perbandingan yang lebih berarti direncanakan pada tahap UAS dengan data yang lebih besar dan kendala lunak ikut dioptimalkan.
-
-## Batasan tahap UTS
-
-- Setiap mata kuliah dimodelkan sebagai satu sesi satu slot (`sks` belum dipakai).
-- Kendala lunak belum masuk fungsi fitness; jadwal terbaik adalah individu valid pertama yang ditemukan, sehingga angka kendala lunaknya tidak dioptimalkan.
-- Unit test hanya mencakup fungsi fitness dan pengecekan kendala.
-
-## Integritas akademik
-
-Seluruh operator AG (inisialisasi, seleksi roulette dan turnamen, crossover satu titik dan uniform, mutasi, elitisme) ditulis sendiri oleh kelompok tanpa DEAP, PyGAD, atau library AG sejenis. Penggunaan AI (Claude) untuk membantu menyusun draf README dan laporan serta memahami konsep dicantumkan pada lampiran laporan.
+Seluruh operator AG (inisialisasi, seleksi roulette & turnamen, crossover satu titik & uniform, mutasi acak & adaptif, elitisme, repair operator, serta random immigrants) ditulis sendiri dari nol tanpa DEAP, PyGAD, atau library AG sejenis.

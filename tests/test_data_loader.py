@@ -10,10 +10,10 @@ from tests.helpers import buat_data
 
 def test_data_asli_dimuat_dan_konsisten():
     d = muat_data(Path(__file__).resolve().parent.parent / "data")
-    assert (d.n_sesi, len(d.dosen), d.n_ruang, len(d.kelas)) == (81, 21, 10, 14)
+    assert (d.n_sesi, len(d.dosen), d.n_ruang, len(d.kelas)) == (82, 21, 10, 14)
     assert d.slot_per_hari == 12 and d.n_slot == 60
     assert d.durasi.sum() == sum(int(x) for x in d.mata_kuliah["sks"])
-    assert d.terblokir.sum() == 1                      # Jumat unit 7
+    assert d.terblokir.sum() == 3                      # Jumat unit 5, 6, 7 (10.20-12.50, Sholat Jumat)
     assert all(len(a) > 0 for a in d.awal_sah)
 
 
